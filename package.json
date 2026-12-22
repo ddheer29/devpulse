@@ -1,0 +1,25 @@
+{
+  "name": "granite-devtools",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Standalone React Native & Granite monitoring desktop app (API calls, logs, performance, Intent Engine & stores)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:packages": "yarn workspace @granite-devtools/protocol build && yarn workspace @granite-devtools/client build && yarn workspace @granite-devtools/granite build",
+    "build:desktop": "yarn workspace @granite-devtools/desktop build",
+    "build": "yarn build:packages && yarn build:desktop",
+    "dist:mac": "yarn build:packages && yarn workspace @granite-devtools/desktop dist:mac",
+    "dist:win": "yarn build:packages && yarn workspace @granite-devtools/desktop dist:win",
+    "dist:linux": "yarn build:packages && yarn workspace @granite-devtools/desktop dist:linux",
+    "dev": "yarn build:packages && yarn workspace @granite-devtools/desktop dev",
+    "start": "yarn workspace @granite-devtools/desktop start",
+    "typecheck": "yarn workspace @granite-devtools/protocol typecheck && yarn workspace @granite-devtools/client typecheck && yarn workspace @granite-devtools/granite typecheck && yarn workspace @granite-devtools/desktop typecheck",
+    "clean": "rm -rf packages/*/dist apps/*/dist apps/*/out"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

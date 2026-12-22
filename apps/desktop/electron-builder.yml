@@ -1,0 +1,44 @@
+appId: com.thoughts2binary.granite-devtools
+productName: Granite DevTools
+copyright: Copyright © 2026 Thoughts2Binary
+electronVersion: 35.7.5
+
+directories:
+  output: release
+  buildResources: resources
+
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+
+extraResources:
+  - from: resources/icon.png
+    to: icon.png
+
+asar: true
+
+mac:
+  category: public.app-category.developer-tools
+  icon: resources/icon.png
+  identity: null
+  target:
+    - dmg
+    - zip
+
+dmg:
+  title: Granite DevTools ${version}
+  artifactName: Granite-DevTools-${version}-${arch}.dmg
+
+win:
+  icon: resources/icon.png
+  artifactName: Granite-DevTools-Setup-${version}-${arch}.exe
+  target:
+    - nsis
+
+linux:
+  icon: resources/icon.png
+  category: Development
+  artifactName: Granite-DevTools-${version}-${arch}.AppImage
+  target:
+    - AppImage
