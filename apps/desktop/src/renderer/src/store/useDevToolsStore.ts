@@ -14,7 +14,7 @@ import type {
   ScreenConfigPayload,
   StoreChangePayload,
   StorePrefix,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'
 
 import type {ConnectedSession, ServerStatus} from '../../../main/collector'
 
@@ -311,7 +311,7 @@ export const useDevToolsStore = () => {
   }, [])
 
   useEffect(() => {
-    const bridge = window.graniteDevTools
+    const bridge = window.devPulse
     if (!bridge) return
 
     void bridge.getStatus().then((s) => {

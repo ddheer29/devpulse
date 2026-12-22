@@ -1,4 +1,4 @@
-# Granite DevTools — Comprehensive Technical Documentation
+# DevPulse — Comprehensive Technical Documentation
 
 > Version `0.1.0` · Standalone React Native & Granite monitoring desktop app  
 > Location: `/Users/divyangdheer/Developer/granite-devtools`
@@ -11,10 +11,10 @@
 2. [Comparison with Reactotron & Flipper](#2-comparison-with-reactotron--flipper)
 3. [System Architecture](#3-system-architecture)
 4. [Monorepo Layout](#4-monorepo-layout)
-5. [Wire Protocol Reference (`@granite-devtools/protocol`)](#5-wire-protocol-reference-granite-devtoolsprotocol)
-6. [Client SDK Reference (`@granite-devtools/client`)](#6-client-sdk-reference-granite-devtoolsclient)
-7. [Granite Adapter Reference (`@granite-devtools/granite`)](#7-granite-adapter-reference-granite-devtoolsgranite)
-8. [Desktop Application (`@granite-devtools/desktop`)](#8-desktop-application-granite-devtoolsdesktop)
+5. [Wire Protocol Reference (`@devpulse/protocol`)](#5-wire-protocol-reference-devpulseprotocol)
+6. [Client SDK Reference (`@devpulse/client`)](#6-client-sdk-reference-devpulseclient)
+7. [Granite Adapter Reference (`@devpulse/granite`)](#7-granite-adapter-reference-devpulsegranite)
+8. [Desktop Application (`@devpulse/desktop`)](#8-desktop-application-devpulsedesktop)
 9. [Integrating with `gstack.mobile.react-native.v2`](#9-integrating-with-gstackmobilereact-nativev2)
 10. [Security, Redaction & Production Safety](#10-security-redaction--production-safety)
 11. [Device Connectivity & Troubleshooting](#11-device-connectivity--troubleshooting)
@@ -25,7 +25,7 @@
 
 ## 1. Overview & Goals
 
-**Granite DevTools** is a standalone desktop monitoring application (Electron + React + TypeScript) paired with a lightweight, zero-overhead-when-disabled React Native SDK and an optional Granite/gstack adapter.
+**DevPulse** is a standalone desktop monitoring application (Electron + React + TypeScript) paired with a lightweight, zero-overhead-when-disabled React Native SDK and an optional Granite/gstack adapter.
 
 It is designed to inspect four domains in real time:
 
@@ -36,7 +36,7 @@ It is designed to inspect four domains in real time:
 
 ### Core Design Principles
 
-- **Generic core, optional Granite adapter** — `@granite-devtools/client` works with any React Native app and has zero Granite dependencies.
+- **Generic core, optional Granite adapter** — `@devpulse/client` works with any React Native app and has zero Granite dependencies.
 - **Zero production footprint** — disabled by default outside `__DEV__`; returns a no-op client stub when disabled so production builds incur no interception or socket overhead.
 - **Preserve security invariants** — sensitive headers, keys, tokens, and flagged Intent/store paths are automatically redacted or reduced to shape-only descriptions (matching gstack's `IntentLogger`).
 - **Never stall the JS thread** — bounded FIFO ring buffer, batched WebSocket flushes, truncated body caps, and exponential-backoff reconnection.
@@ -46,16 +46,16 @@ It is designed to inspect four domains in real time:
 
 ## 2. Comparison with Reactotron & Flipper
 
-| Capability | Reactotron | Flipper | Granite DevTools |
+| Capability | Reactotron | Flipper | DevPulse |
 | --- | --- | --- | --- |
 | Standalone desktop app | Yes | Yes (deprecated/archived) | Yes (Electron + React + Vite) |
-| Works with any RN app | Yes | Yes | Yes (`@granite-devtools/client`) |
+| Works with any RN app | Yes | Yes | Yes (`@devpulse/client`) |
 | Preserves all `console.warn` args | No (drops args after 1st) | Partial | Yes (full serialized `args[]`) |
 | Single-capture XHR (`fetch`/`axios`/`GNRequest`) | Yes | Plugin | Yes (with TTFB & download split) |
 | One-click cURL export | Limited | Plugin | Built-in |
 | Built-in JS FPS & dropped-frame chart | No | Plugin | Built-in |
 | Automatic sensitive header/key redaction | Manual | Manual | Built-in (enabled by default) |
-| Intent Engine step traces (shape-only) | No | No | Built-in (`@granite-devtools/granite`) |
+| Intent Engine step traces (shape-only) | No | No | Built-in (`@devpulse/granite`) |
 | Live `ls`/`gs`/`ps` store tree + diffs | No | No | Built-in |
 | `DynamicScreen` config & mount timing | No | No | Built-in |
 | Opt-in QA/staging build flag | Custom | No | Built-in (`isEnabled`) |
@@ -74,16 +74,16 @@ flowchart LR
     LOG["console.* + ErrorUtils\n+ unhandledrejection"]
     PERF["requestAnimationFrame\n+ mark / measure / render"]
     GR["Granite Adapter\n(IntentLogger, createStore,\nDynamicScreen, makeApiCall)"]
-    SDK["@granite-devtools/client\nRingBuffer (600) + Batch (50 / 150ms)"]
+    SDK["@devpulse/client\nRingBuffer (600) + Batch (50 / 150ms)"]
     NET --> SDK
     LOG --> SDK
     PERF --> SDK
     GR --> SDK
   end
 
-  subgraph Desktop["Electron Desktop App (@granite-devtools/desktop)"]
+  subgraph Desktop["Electron Desktop App (@devpulse/desktop)"]
     WS["DevToolsCollector\nws://0.0.0.0:9091"]
-    IPC["Main IPC + Preload\nwindow.graniteDevTools"]
+    IPC["Main IPC + Preload\nwindow.devPulse"]
     STORE["useDevToolsStore\nBounded Maps + Derived ls/gs/ps"]
     UI["Tabs: Network | Logs |\nPerformance | Granite"]
     WS --> IPC --> STORE --> UI
@@ -96,7 +96,7 @@ flowchart LR
 
 - **React Native JS Thread** — intercepts calls, applies redaction and truncation bounds, pushes envelopes to `RingBuffer`, and flushes batches on a `setInterval` timer (`150ms` default).
 - **Electron Main Process** — hosts the `ws` WebSocket server (`0.0.0.0:9091`), tracks active/disconnected device sessions, runs `adb reverse`, writes to the system clipboard, and opens native save/open dialogs for session export/import.
-- **Preload Script** — exposes a strict typed `window.graniteDevTools` API using `contextBridge` with `contextIsolation: true` and `nodeIntegration: false`.
+- **Preload Script** — exposes a strict typed `window.devPulse` API using `contextBridge` with `contextIsolation: true` and `nodeIntegration: false`.
 - **Electron Renderer (React 19)** — subscribes to IPC streams, maintains bounded in-memory collections per tab, reconstructs live `ls`/`gs`/`ps` snapshots from mutation events, and renders the UI.
 
 ---
@@ -112,7 +112,7 @@ granite-devtools/
 ├── scripts/
 │   └── build-cjs.mjs                   # Rewrites TS CJS relative imports to `.cjs`
 ├── packages/
-│   ├── protocol/                       # @granite-devtools/protocol
+│   ├── protocol/                       # @devpulse/protocol
 │   │   ├── package.json
 │   │   ├── tsconfig.json               # ESM + .d.ts build
 │   │   ├── tsconfig.cjs.json           # CommonJS build
@@ -122,7 +122,7 @@ granite-devtools/
 │   │       ├── redact.ts               # Header & sensitive-key redaction utilities
 │   │       ├── serialize.ts            # safeSerialize, describeShape, describeError, JSON utils
 │   │       └── curl.ts                 # buildCurlCommand() generator
-│   ├── client/                         # @granite-devtools/client
+│   ├── client/                         # @devpulse/client
 │   │   ├── package.json
 │   │   ├── tsconfig.json
 │   │   ├── tsconfig.cjs.json
@@ -135,7 +135,7 @@ granite-devtools/
 │   │       ├── consoleInterceptor.ts   # console.*, ErrorUtils, unhandledrejection patch
 │   │       ├── perfMonitor.ts          # requestAnimationFrame FPS & dropped frame sampler
 │   │       └── createClient.ts         # createDevToolsClient() + no-op stub
-│   └── granite/                        # @granite-devtools/granite
+│   └── granite/                        # @devpulse/granite
 │       ├── package.json
 │       ├── tsconfig.json
 │       ├── tsconfig.cjs.json
@@ -143,8 +143,8 @@ granite-devtools/
 │           ├── index.ts
 │           └── createGraniteAdapter.ts # Intent, store (ls/gs/ps), screen config, makeApiCall wrapper
 └── apps/
-    └── desktop/                        # @granite-devtools/desktop
-        ├── package.json                # productName: "Granite DevTools"
+    └── desktop/                        # @devpulse/desktop
+        ├── package.json                # productName: "DevPulse"
         ├── electron.vite.config.ts     # electron-vite main/preload/renderer config
         ├── tsconfig.node.json
         ├── tsconfig.web.json
@@ -157,7 +157,7 @@ granite-devtools/
             │   └── adb.ts              # `adb reverse tcp:<port> tcp:<port>` helper
             ├── preload/
             │   ├── index.ts            # contextBridge API exposure
-            │   └── index.d.ts          # Global Window.graniteDevTools type
+            │   └── index.d.ts          # Global Window.devPulse type
             └── renderer/
                 ├── index.html          # Favicon + root mount
                 └── src/
@@ -166,7 +166,7 @@ granite-devtools/
                     ├── styles.css      # Complete dark theme & layout stylesheet
                     ├── App.tsx         # Shell, nav tabs, keyboard shortcuts, toast/actions
                     ├── assets/
-                    │   └── granite-logo.png
+                    │   └── devpulse-icon.svg
                     ├── store/
                     │   └── useDevToolsStore.ts  # State, ingestion, filtering, store reconstruction
                     ├── utils/
@@ -182,7 +182,7 @@ granite-devtools/
 
 ---
 
-## 5. Wire Protocol Reference (`@granite-devtools/protocol`)
+## 5. Wire Protocol Reference (`@devpulse/protocol`)
 
 Constants:
 - `PROTOCOL_VERSION = 1`
@@ -291,12 +291,12 @@ Default serialization limits (`serialize.ts`):
 
 ---
 
-## 6. Client SDK Reference (`@granite-devtools/client`)
+## 6. Client SDK Reference (`@devpulse/client`)
 
 ### 6.1 Quick Usage
 
 ```ts
-import {createDevToolsClient} from '@granite-devtools/client'
+import {createDevToolsClient} from '@devpulse/client'
 
 export const devtools = createDevToolsClient({
   appName: 'MyApp',
@@ -376,7 +376,7 @@ devtools.start()
 
 ---
 
-## 7. Granite Adapter Reference (`@granite-devtools/granite`)
+## 7. Granite Adapter Reference (`@devpulse/granite`)
 
 Created with `createGraniteAdapter(client, options)`.
 
@@ -401,20 +401,20 @@ Created with `createGraniteAdapter(client, options)`.
 
 ---
 
-## 8. Desktop Application (`@granite-devtools/desktop`)
+## 8. Desktop Application (`@devpulse/desktop`)
 
 ### 8.1 Main Process & IPC
 
 | IPC Channel | Direction | Purpose |
 | --- | --- | --- |
-| `devtools:get-status` | Renderer → Main (`invoke`) | Returns `{isRunning, port, lanIps, connectedCount, error?}`. |
-| `devtools:adb-reverse` | Renderer → Main (`invoke`) | Runs `adb reverse tcp:9091 tcp:9091` (5s timeout). |
-| `devtools:copy-text` | Renderer → Main (`invoke`) | Writes text (e.g. cURL, JSON) to OS clipboard. |
-| `devtools:export-session` | Renderer → Main (`invoke`) | Opens native save dialog and writes session JSON. |
-| `devtools:import-session` | Renderer → Main (`invoke`) | Opens native file dialog and returns JSON content. |
-| `devtools:session` | Main → Renderer (`send`) | Fires when a device connects or disconnects. |
-| `devtools:events` | Main → Renderer (`send`) | Streams batched `DevToolsEnvelope[]` arrays. |
-| `devtools:status` | Main → Renderer (`send`) | Pushes collector status changes (listening, error, count). |
+| `devpulse:get-status` | Renderer → Main (`invoke`) | Returns `{isRunning, port, lanIps, connectedCount, error?}`. |
+| `devpulse:adb-reverse` | Renderer → Main (`invoke`) | Runs `adb reverse tcp:9091 tcp:9091` (5s timeout). |
+| `devpulse:copy-text` | Renderer → Main (`invoke`) | Writes text (e.g. cURL, JSON) to OS clipboard. |
+| `devpulse:export-session` | Renderer → Main (`invoke`) | Opens native save dialog and writes session JSON. |
+| `devpulse:import-session` | Renderer → Main (`invoke`) | Opens native file dialog and returns JSON content. |
+| `devpulse:session` | Main → Renderer (`send`) | Fires when a device connects or disconnects. |
+| `devpulse:events` | Main → Renderer (`send`) | Streams batched `DevToolsEnvelope[]` arrays. |
+| `devpulse:status` | Main → Renderer (`send`) | Pushes collector status changes (listening, error, count). |
 
 ### 8.2 Renderer Store Bounds (`useDevToolsStore.ts`)
 
@@ -457,8 +457,8 @@ Created with `createGraniteAdapter(client, options)`.
 Example (`packages/core/src/devtools/index.ts`):
 
 ```ts
-import {createDevToolsClient} from '@granite-devtools/client'
-import {createGraniteAdapter} from '@granite-devtools/granite'
+import {createDevToolsClient} from '@devpulse/client'
+import {createGraniteAdapter} from '@devpulse/granite'
 
 export const devtools = createDevToolsClient({
   appName: 'gstack',
@@ -468,7 +468,7 @@ export const devtools = createDevToolsClient({
   port: 9091,
 })
 
-export const graniteDevTools = createGraniteAdapter(devtools, {
+export const devPulse = createGraniteAdapter(devtools, {
   sensitiveStorePaths: [/cardData/i, /wrappedKey/i, /keyRef/i, /decrypted/i],
 })
 ```
@@ -486,23 +486,23 @@ devtools.start()
 ```ts
 Networking = {
   ...Networking,
-  makeApiCall: graniteDevTools.wrapMakeApiCall(Networking.makeApiCall),
+  makeApiCall: devPulse.wrapMakeApiCall(Networking.makeApiCall),
 }
 ```
 
-*(HTTP bodies/headers/statuses are already captured once via the XHR interceptor in `@granite-devtools/client`, so `emitNetworkFromWrapper` stays `false` by default.)*
+*(HTTP bodies/headers/statuses are already captured once via the XHR interceptor in `@devpulse/client`, so `emitNetworkFromWrapper` stays `false` by default.)*
 
 ### Step 4 — Hook `IntentLogger.ts`
 
-Forward structured traces to `graniteDevTools.recordIntentTrace(...)` / `recordIntentActionResult(...)`, keeping shape-only values for sensitive actions.
+Forward structured traces to `devPulse.recordIntentTrace(...)` / `recordIntentActionResult(...)`, keeping shape-only values for sensitive actions.
 
 ### Step 5 — Hook `createStore.ts`
 
-Inside `write()` and `merge()`, capture `previousValue` before calling `setValueAtDottedPath` / `mergeValueAtDottedPath`, then notify `graniteDevTools.recordStoreChange({store: requiredPrefix, operation, path, version, isSuccess, previousValue, nextValue})`.
+Inside `write()` and `merge()`, capture `previousValue` before calling `setValueAtDottedPath` / `mergeValueAtDottedPath`, then notify `devPulse.recordStoreChange({store: requiredPrefix, operation, path, version, isSuccess, previousValue, nextValue})`.
 
 ### Step 6 — Hook `DynamicScreen`
 
-When a screen mounts, measure elapsed time and call `graniteDevTools.recordScreenConfig({route, title, components, overlays, actionflows, onLoad, mountDurationMs, rawConfig})`.
+When a screen mounts, measure elapsed time and call `devPulse.recordScreenConfig({route, title, components, overlays, actionflows, onLoad, mountDurationMs, rawConfig})`.
 
 ---
 
@@ -530,7 +530,7 @@ When a screen mounts, measure elapsed time and call `graniteDevTools.recordScree
 
 ### Common Issues
 
-- **Top-left macOS menu bar says `Electron` in dev mode**: Expected when running via `electron-vite dev` — macOS reads `CFBundleName` from `node_modules/electron/dist/Electron.app/Contents/Info.plist`. All custom window titles, About panel, menu items, and Dock icon show **Granite DevTools**, and a packaged `.app`/`.dmg` build displays **Granite DevTools** everywhere.
+- **Top-left macOS menu bar says `Electron` in dev mode**: Expected when running via `electron-vite dev` — macOS reads `CFBundleName` from `node_modules/electron/dist/Electron.app/Contents/Info.plist`. All custom window titles, About panel, menu items, and Dock icon show **DevPulse**, and a packaged `.app`/`.dmg` build displays **DevPulse** everywhere.
 - **No events arriving from Android emulator**: Verify `adb devices` lists your emulator, then click **adb reverse** in the top bar (or run `adb reverse tcp:9091 tcp:9091`).
 - **Port `9091` already in use**: Close any previous `granite-devtools` instance. The status pill displays the bind error message directly if the server fails to start.
 - **Duplicate API entries**: Ensure `emitNetworkFromWrapper` stays `false` when `captureNetwork: true` (the defaults).
@@ -563,7 +563,7 @@ The three library packages emit both ESM (`.js` + `.d.ts`) for bundlers like Met
 
 ## 13. Known Limitations & Roadmap
 
-- **Packaging**: Add `electron-builder` to produce distributable `Granite DevTools.app` / `.dmg` (macOS), `.exe` / `.nsis` (Windows), and `.AppImage` (Linux) builds.
+- **Packaging**: Add `electron-builder` to produce distributable `DevPulse.app` / `.dmg` (macOS), `.exe` / `.nsis` (Windows), and `.AppImage` (Linux) builds.
 - **WebSocket stream inspector**: Add capture hook for `socketResolver.ts` (`GNSocket`) messages alongside HTTP.
 - **Request replay & diffing**: Add one-click replay from the Network tab and side-by-side response diffing.
 - **Live store snapshot button**: Wire the existing `requestSnapshot` `ServerCommandMessage` so the desktop UI can pull current `ls`/`gs`/`ps` trees on demand.

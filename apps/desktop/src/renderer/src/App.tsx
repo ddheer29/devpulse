@@ -42,38 +42,38 @@ export const App = () => {
   }, [store])
 
   const handleAdbReverse = async () => {
-    if (!window.graniteDevTools) {
+    if (!window.devPulse) {
       showToast('adb reverse requires Electron desktop runtime')
       return
     }
-    const res = await window.graniteDevTools.runAdbReverse()
+    const res = await window.devPulse.runAdbReverse()
     showToast(res.isOk ? `✓ ${res.message}` : `✗ ${res.message}`)
   }
 
   const handleExport = async () => {
     const json = store.exportSessionJson()
-    if (!window.graniteDevTools) {
+    if (!window.devPulse) {
       const blob = new Blob([json], {type: 'application/json'})
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `granite-devtools-${Date.now()}.json`
+      a.download = `devpulse-${Date.now()}.json`
       a.click()
       URL.revokeObjectURL(url)
       showToast('Session exported')
       return
     }
-    const res = await window.graniteDevTools.exportSession(json)
+    const res = await window.devPulse.exportSession(json)
     if (res.isOk) showToast('Session exported')
     else if (!res.canceled) showToast(`Export failed: ${res.message ?? 'unknown'}`)
   }
 
   const handleImport = async () => {
-    if (!window.graniteDevTools) {
+    if (!window.devPulse) {
       showToast('Import requires Electron desktop runtime')
       return
     }
-    const res = await window.graniteDevTools.importSession()
+    const res = await window.devPulse.importSession()
     if (res.isOk && res.content) {
       const imported = store.importSessionJson(res.content)
       showToast(imported.isOk ? 'Session imported' : `Import error: ${imported.message}`)

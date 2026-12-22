@@ -19,4 +19,4 @@ export type {
   SessionInfo,
   StoreChangePayload,
   StorePrefix,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'

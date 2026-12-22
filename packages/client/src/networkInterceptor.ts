@@ -7,7 +7,7 @@ import {
   type NetworkRequestErrorPayload,
   type NetworkRequestStartPayload,
   type RedactionOptions,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'
 
 export interface NetworkInterceptorOptions {
   emit: (type: string, payload: unknown) => void
@@ -78,7 +78,7 @@ interface TrackedXhrMeta {
   ignored: boolean
 }
 
-const XHR_META_KEY = '__graniteDevtoolsMeta__'
+const XHR_META_KEY = '__devpulseMeta__'
 
 /**
  * Patches XMLHttpRequest (which underlies RN's `fetch`, `axios`, and `GNRequest`)

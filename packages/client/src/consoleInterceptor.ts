@@ -3,7 +3,7 @@ import {
   type LogEntryPayload,
   type LogLevel,
   type RedactionOptions,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'
 
 export interface ConsoleInterceptorOptions {
   emit: (payload: LogEntryPayload) => void

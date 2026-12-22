@@ -1,5 +1,5 @@
 {
-  "name": "@granite-devtools/client",
+  "name": "@devpulse/client",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     }
   },
   "dependencies": {
-    "@granite-devtools/protocol": "0.1.0"
+    "@devpulse/protocol": "0.1.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node ../../scripts/build-cjs.mjs",

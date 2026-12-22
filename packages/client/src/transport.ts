@@ -6,7 +6,7 @@ import {
   type DevToolsEnvelope,
   type ServerCommandMessage,
   type SessionInfo,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'
 
 import {RingBuffer} from './ringBuffer'
 

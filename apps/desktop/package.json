@@ -1,9 +1,9 @@
 {
-  "name": "@granite-devtools/desktop",
-  "productName": "Granite DevTools",
+  "name": "@devpulse/desktop",
+  "productName": "DevPulse",
   "version": "0.1.0",
   "description": "Standalone React Native & Granite monitoring desktop app",
-  "author": "Thoughts2Binary",
+  "author": "DevPulse",
   "private": true,
   "main": "./out/main/index.js",
   "scripts": {
@@ -17,7 +17,7 @@
     "dist:dir": "electron-vite build && electron-builder --dir"
   },
   "dependencies": {
-    "@granite-devtools/protocol": "0.1.0",
+    "@devpulse/protocol": "0.1.0",
     "ws": "^8.18.1"
   },
   "devDependencies": {

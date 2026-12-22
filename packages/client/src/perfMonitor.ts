@@ -1,4 +1,4 @@
-import type {FpsSamplePayload} from '@granite-devtools/protocol'
+import type {FpsSamplePayload} from '@devpulse/protocol'
 
 export interface PerfMonitorOptions {
   emitFps: (sample: FpsSamplePayload) => void

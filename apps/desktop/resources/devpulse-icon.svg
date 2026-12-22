@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#243553"/>
+      <stop offset="0.52" stop-color="#111d34"/>
+      <stop offset="1" stop-color="#080f20"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9cfff0"/>
+      <stop offset="0.5" stop-color="#32e6db"/>
+      <stop offset="1" stop-color="#6687ff"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#6788aa" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#263450" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="226" fill="url(#tile)"/>
+  <rect x="34" y="34" width="956" height="956" rx="224" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <path d="M 284 276 H 480 C 655 276 764 374 764 512 S 655 748 480 748 H 284 Z"
+        fill="none" stroke="url(#signal)" stroke-width="48" stroke-linejoin="round"/>
+  <path d="M 232 520 H 393 L 455 421 L 531 617 L 593 520 H 787"
+        fill="none" stroke="#101b30" stroke-width="78" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 232 520 H 393 L 455 421 L 531 617 L 593 520 H 787"
+        fill="none" stroke="url(#signal)" stroke-width="42" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

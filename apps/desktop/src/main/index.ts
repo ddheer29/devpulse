@@ -2,7 +2,7 @@ import {existsSync} from 'node:fs'
 import {readFile, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 
-import {DEFAULT_PORT} from '@granite-devtools/protocol'
+import {DEFAULT_PORT} from '@devpulse/protocol'
 import {
   app,
   BrowserWindow,
@@ -17,11 +17,20 @@ import {
 import {runAdbReverse} from './adb'
 import {DevToolsCollector} from './collector'
 
-const APP_NAME = 'Granite DevTools'
+const APP_NAME = 'DevPulse'
 app.setName(APP_NAME)
 
 let mainWindow: BrowserWindow | null = null
 let collector: DevToolsCollector | null = null
+let isQuitting = false
+
+const sendToRenderer = (channel: string, payload: unknown): void => {
+  if (isQuitting) return
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isDestroyed()) {
+    return
+  }
+  mainWindow.webContents.send(channel, payload)
+}
 
 const resolveIconPath = (): string | undefined => {
   const candidates = [
@@ -94,24 +103,30 @@ const createWindow = (): BrowserWindow => {
     void win.loadFile(join(__dirname, '../renderer/index.html'))
   }
 
+  win.on('closed', () => {
+    if (mainWindow === win) {
+      mainWindow = null
+    }
+  })
+
   return win
 }
 
 const registerIpc = (): void => {
-  ipcMain.handle('devtools:get-status', () => collector?.getStatus())
+  ipcMain.handle('devpulse:get-status', () => collector?.getStatus())
 
-  ipcMain.handle('devtools:adb-reverse', () => runAdbReverse(DEFAULT_PORT))
+  ipcMain.handle('devpulse:adb-reverse', () => runAdbReverse(DEFAULT_PORT))
 
-  ipcMain.handle('devtools:copy-text', (_event, text: string) => {
+  ipcMain.handle('devpulse:copy-text', (_event, text: string) => {
     clipboard.writeText(String(text ?? ''))
     return true
   })
 
-  ipcMain.handle('devtools:export-session', async (_event, json: string) => {
+  ipcMain.handle('devpulse:export-session', async (_event, json: string) => {
     if (!mainWindow) return {isOk: false, message: 'No active window'}
     const result = await dialog.showSaveDialog(mainWindow, {
       title: 'Export DevTools Session',
-      defaultPath: `granite-devtools-${new Date().toISOString().replace(/[:.]/g, '-')}.json`,
+      defaultPath: `devpulse-${new Date().toISOString().replace(/[:.]/g, '-')}.json`,
       filters: [{name: 'JSON Session', extensions: ['json']}],
     })
     if (result.canceled || !result.filePath) {
@@ -121,7 +136,7 @@ const registerIpc = (): void => {
     return {isOk: true, filePath: result.filePath}
   })
 
-  ipcMain.handle('devtools:import-session', async () => {
+  ipcMain.handle('devpulse:import-session', async () => {
     if (!mainWindow) return {isOk: false, message: 'No active window'}
     const result = await dialog.showOpenDialog(mainWindow, {
       title: 'Import DevTools Session',
@@ -143,13 +158,13 @@ void app.whenReady().then(() => {
   collector = new DevToolsCollector(
     {
       onSessionUpdate: (session) => {
-        mainWindow?.webContents.send('devtools:session', session)
+        sendToRenderer('devpulse:session', session)
       },
       onEvents: (events) => {
-        mainWindow?.webContents.send('devtools:events', events)
+        sendToRenderer('devpulse:events', events)
       },
       onStatusChange: (status) => {
-        mainWindow?.webContents.send('devtools:status', status)
+        sendToRenderer('devpulse:status', status)
       },
     },
     DEFAULT_PORT,
@@ -164,6 +179,7 @@ void app.whenReady().then(() => {
 })
 
 app.on('before-quit', () => {
+  isQuitting = true
   collector?.stop()
 })
 

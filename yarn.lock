@@ -1298,7 +1298,7 @@ electron-vite@^3.1.0:
     magic-string "^0.30.17"
     picocolors "^1.1.1"
 
-electron@^35.0.0:
+electron@35.7.5:
   version "35.7.5"
   resolved "https://thoughts2binary-136817635125.d.codeartifact.ap-south-1.amazonaws.com/npm/react-native-mobile-public/electron/-/electron-35.7.5.tgz#294a4aebb2ad2a884de730c410f2358d061e8d53"
   integrity sha512-dnL+JvLraKZl7iusXTVTGYs10TKfzUi30uEDTqsmTm0guN9V2tbOjTzyIZbh9n3ygUjgEYyo+igAwMRXIi3IPw==

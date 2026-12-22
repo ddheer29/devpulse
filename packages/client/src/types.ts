@@ -3,7 +3,7 @@ import type {
   PerfMeasurePayload,
   RedactionOptions,
   SessionInfo,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'
 
 export interface DevToolsClientOptions {
   appName: string

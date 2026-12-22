@@ -1,7 +1,7 @@
 import React from 'react'
 
 import type {ConnectedSession, ServerStatus} from '../../../main/collector'
-import graniteLogo from '../assets/granite-logo.png'
+import devPulseLogo from '../assets/devpulse-icon.svg'
 
 export type ActiveTab = 'network' | 'logs' | 'performance' | 'granite'
 
@@ -38,8 +38,8 @@ export const TopBar = ({
     <header className="topbar">
       <div className="topbar-left">
         <div className="brand">
-          <img src={graniteLogo} alt="Granite" className="brand-logo" />
-          <span className="brand-name">Granite DevTools</span>
+          <img src={devPulseLogo} alt="DevPulse" className="brand-logo" />
+          <span className="brand-name">DevPulse</span>
         </div>
 
         <div

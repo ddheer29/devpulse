@@ -5,7 +5,7 @@ import {
   type EventChannel,
   type PerfMeasurePayload,
   type SessionInfo,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'
 
 import {installConsoleInterceptor} from './consoleInterceptor'
 import {
@@ -56,7 +56,7 @@ const createNoopClient = (options: DevToolsClientOptions): DevToolsClient => ({
 })
 
 /**
- * Creates a Granite DevTools client. Returns a zero-overhead no-op client
+ * Creates a DevPulse client. Returns a zero-overhead no-op client
  * whenever `isEnabled` resolves to false (default: `__DEV__`).
  */
 export const createDevToolsClient = (

@@ -1,6 +1,6 @@
 import React, {useMemo, useState} from 'react'
 
-import type {LogLevel} from '@granite-devtools/protocol'
+import type {LogLevel} from '@devpulse/protocol'
 
 import type {LogRecord} from '../store/useDevToolsStore'
 import {copyToClipboard, formatTime} from '../utils/format'

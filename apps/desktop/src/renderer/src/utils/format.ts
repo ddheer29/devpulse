@@ -34,8 +34,8 @@ export const splitUrl = (rawUrl: string): {path: string; host: string} => {
 }
 
 export const copyToClipboard = async (text: string): Promise<boolean> => {
-  if (window.graniteDevTools) {
-    return window.graniteDevTools.copyText(text)
+  if (window.devPulse) {
+    return window.devPulse.copyText(text)
   }
   try {
     await navigator.clipboard.writeText(text)

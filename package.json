@@ -1,5 +1,5 @@
 {
-  "name": "granite-devtools",
+  "name": "devpulse",
   "private": true,
   "version": "0.1.0",
   "description": "Standalone React Native & Granite monitoring desktop app (API calls, logs, performance, Intent Engine & stores)",
@@ -8,15 +8,15 @@
     "apps/*"
   ],
   "scripts": {
-    "build:packages": "yarn workspace @granite-devtools/protocol build && yarn workspace @granite-devtools/client build && yarn workspace @granite-devtools/granite build",
-    "build:desktop": "yarn workspace @granite-devtools/desktop build",
+    "build:packages": "yarn workspace @devpulse/protocol build && yarn workspace @devpulse/client build && yarn workspace @devpulse/granite build",
+    "build:desktop": "yarn workspace @devpulse/desktop build",
     "build": "yarn build:packages && yarn build:desktop",
-    "dist:mac": "yarn build:packages && yarn workspace @granite-devtools/desktop dist:mac",
-    "dist:win": "yarn build:packages && yarn workspace @granite-devtools/desktop dist:win",
-    "dist:linux": "yarn build:packages && yarn workspace @granite-devtools/desktop dist:linux",
-    "dev": "yarn build:packages && yarn workspace @granite-devtools/desktop dev",
-    "start": "yarn workspace @granite-devtools/desktop start",
-    "typecheck": "yarn workspace @granite-devtools/protocol typecheck && yarn workspace @granite-devtools/client typecheck && yarn workspace @granite-devtools/granite typecheck && yarn workspace @granite-devtools/desktop typecheck",
+    "dist:mac": "yarn build:packages && yarn workspace @devpulse/desktop dist:mac",
+    "dist:win": "yarn build:packages && yarn workspace @devpulse/desktop dist:win",
+    "dist:linux": "yarn build:packages && yarn workspace @devpulse/desktop dist:linux",
+    "dev": "yarn build:packages && yarn workspace @devpulse/desktop dev",
+    "start": "yarn workspace @devpulse/desktop start",
+    "typecheck": "yarn workspace @devpulse/protocol typecheck && yarn workspace @devpulse/client typecheck && yarn workspace @devpulse/granite typecheck && yarn workspace @devpulse/desktop typecheck",
     "clean": "rm -rf packages/*/dist apps/*/dist apps/*/out"
   },
   "devDependencies": {

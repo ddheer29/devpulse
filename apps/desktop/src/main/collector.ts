@@ -5,7 +5,7 @@ import {
   type DevToolsEnvelope,
   type SessionInfo,
   type WireMessage,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'
 import {WebSocketServer, type WebSocket} from 'ws'
 
 export interface ConnectedSession {
@@ -51,6 +51,7 @@ export class DevToolsCollector {
   private readonly _socketSessionMap = new Map<WebSocket, string>()
   private _wss: WebSocketServer | null = null
   private _error?: string
+  private _isStopping = false
 
   constructor(callbacks: CollectorCallbacks, port = DEFAULT_PORT) {
     this._port = port
@@ -59,6 +60,7 @@ export class DevToolsCollector {
 
   start(): void {
     if (this._wss) return
+    this._isStopping = false
     try {
       this._wss = new WebSocketServer({host: '0.0.0.0', port: this._port})
     } catch (err) {
@@ -85,6 +87,7 @@ export class DevToolsCollector {
       ws.on('close', () => {
         const sessionId = this._socketSessionMap.get(ws)
         this._socketSessionMap.delete(ws)
+        if (this._isStopping) return
         if (sessionId) {
           const existing = this._sessions.get(sessionId)
           if (existing) {
@@ -100,13 +103,14 @@ export class DevToolsCollector {
 
   stop(): void {
     if (!this._wss) return
-    for (const client of this._wss.clients) {
+    this._isStopping = true
+    const wss = this._wss
+    this._wss = null
+    for (const client of wss.clients) {
       client.close()
     }
-    this._wss.close()
-    this._wss = null
+    wss.close()
     this._socketSessionMap.clear()
-    this._emitStatus()
   }
 
   getStatus(): ServerStatus {

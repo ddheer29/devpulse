@@ -1,4 +1,4 @@
-import type {DevToolsClient} from '@granite-devtools/client'
+import type {DevToolsClient} from '@devpulse/client'
 import {
   describeError,
   describeShape,
@@ -9,7 +9,7 @@ import {
   type ScreenConfigPayload,
   type StoreChangePayload,
   type StorePrefix,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'
 
 export interface GraniteAdapterOptions {
   /**
@@ -23,7 +23,7 @@ export interface GraniteAdapterOptions {
   includeScreenConfig?: boolean
   /**
    * When true, emit `network` events from `wrapMakeApiCall`. Defaults to false
-   * so XHR interception in `@granite-devtools/client` does not double-report.
+   * so XHR interception in `@devpulse/client` does not double-report.
    */
   emitNetworkFromWrapper?: boolean
 }

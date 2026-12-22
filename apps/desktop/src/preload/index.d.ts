@@ -1,9 +1,9 @@
-import type {DevToolsEnvelope} from '@granite-devtools/protocol'
+import type {DevToolsEnvelope} from '@devpulse/protocol'
 
 import type {AdbReverseResult} from '../main/adb'
 import type {ConnectedSession, ServerStatus} from '../main/collector'
 
-export interface GraniteDevToolsBridge {
+export interface DevPulseBridge {
   getStatus: () => Promise<ServerStatus | undefined>
   runAdbReverse: () => Promise<AdbReverseResult>
   copyText: (text: string) => Promise<boolean>
@@ -24,6 +24,6 @@ export interface GraniteDevToolsBridge {
 
 declare global {
   interface Window {
-    graniteDevTools?: GraniteDevToolsBridge
+    devPulse?: DevPulseBridge
   }
 }

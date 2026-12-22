@@ -1,6 +1,6 @@
 import React, {useMemo, useState} from 'react'
 
-import type {StorePrefix} from '@granite-devtools/protocol'
+import type {StorePrefix} from '@devpulse/protocol'
 
 import type {
   IntentTraceRecord,
@@ -86,7 +86,7 @@ export const GraniteTab = ({
             <div className="empty-state">
               <div className="empty-title">No Intent traces yet</div>
               <div className="empty-sub">
-                Wire <code>@granite-devtools/granite</code> into{' '}
+                Wire <code>@devpulse/granite</code> into{' '}
                 <code>IntentLogger.ts</code> to stream step-by-step execution traces.
               </div>
             </div>
@@ -226,7 +226,7 @@ export const GraniteTab = ({
               <div className="empty-state">
                 <div className="empty-title">No DynamicScreen configs yet</div>
                 <div className="empty-sub">
-                  Call <code>graniteDevTools.recordScreenConfig(...)</code> when a screen
+                  Call <code>devPulseGranite.recordScreenConfig(...)</code> when a screen
                   mounts to inspect its JSON tree and mount timing.
                 </div>
               </div>

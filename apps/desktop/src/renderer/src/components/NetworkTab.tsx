@@ -3,9 +3,9 @@ import React, {useMemo, useState} from 'react'
 import {
   buildCurlCommand,
   type NetworkEntry,
-} from '@granite-devtools/protocol'
+} from '@devpulse/protocol'
 
-import graniteLogo from '../assets/granite-logo.png'
+import devPulseLogo from '../assets/devpulse-icon.svg'
 import {
   copyToClipboard,
   formatBytes,
@@ -111,7 +111,7 @@ export const NetworkTab = ({entries, searchRef}: NetworkTabProps) => {
         <div className="pane-list">
           {filtered.length === 0 ? (
             <div className="empty-state">
-              <img src={graniteLogo} alt="Granite" className="empty-logo" />
+              <img src={devPulseLogo} alt="DevPulse" className="empty-logo" />
               <div className="empty-title">No API calls captured yet</div>
               <div className="empty-sub">
                 Connect your React Native app to port 9091 (run{' '}

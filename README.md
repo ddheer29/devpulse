@@ -1,4 +1,4 @@
-# Granite DevTools
+# DevPulse
 
 ## Graphify
 
@@ -22,6 +22,7 @@ The initial graph covers code and was generated locally without an API key. Code
 
 A standalone desktop monitoring tool for React Native apps (inspired by Reactotron & Flipper), built for **gstack / Granite** first while keeping the core SDK generic for any React Native app.
 
+> For team onboarding & step-by-step installation, see **[SETUP.md](./SETUP.md)**.  
 > For full architecture, wire protocol reference, SDK/adapter APIs, gstack hook points, security rules, and troubleshooting, see **[DOCS.md](./DOCS.md)**.  
 > For bugs, root causes, and fixes encountered during development, see **[ISSUES.md](./ISSUES.md)**.
 
@@ -65,7 +66,7 @@ adb reverse tcp:9091 tcp:9091
 ## Connecting a React Native App
 
 ```ts
-import {createDevToolsClient} from '@granite-devtools/client'
+import {createDevToolsClient} from '@devpulse/client'
 
 // Off by default outside __DEV__; pass `isEnabled: true` explicitly for QA/staging builds.
 export const devtools = createDevToolsClient({
@@ -80,23 +81,23 @@ devtools.start()
 ## Connecting gstack / Granite (Optional Adapter)
 
 ```ts
-import {createDevToolsClient} from '@granite-devtools/client'
-import {createGraniteAdapter} from '@granite-devtools/granite'
+import {createDevToolsClient} from '@devpulse/client'
+import {createGraniteAdapter} from '@devpulse/granite'
 
 export const devtools = createDevToolsClient({
   appName: 'gstack',
   isEnabled: __DEV__, // or __DEV__ || Config.ENABLE_DEVTOOLS === 'true'
 })
 
-export const graniteDevTools = createGraniteAdapter(devtools)
+export const devPulse = createGraniteAdapter(devtools)
 devtools.start()
 ```
 
 Hook points in `gstack`:
-1. **`packages/resolver/src/coreNetworkingResolver.ts`** — wrap `makeApiCall` with `graniteDevTools.wrapMakeApiCall(Networking.makeApiCall)`.
-2. **`packages/core/src/intent/IntentLogger.ts`** — forward trace entries via `graniteDevTools.recordIntentTrace(...)`.
-3. **`packages/core/src/store/createStore.ts`** — call `graniteDevTools.recordStoreChange(...)` on `write`/`merge`.
-4. **`DynamicScreen`** — call `graniteDevTools.recordScreenConfig(...)` on mount/focus.
+1. **`packages/resolver/src/coreNetworkingResolver.ts`** — wrap `makeApiCall` with `devPulse.wrapMakeApiCall(Networking.makeApiCall)`.
+2. **`packages/core/src/intent/IntentLogger.ts`** — forward trace entries via `devPulse.recordIntentTrace(...)`.
+3. **`packages/core/src/store/createStore.ts`** — call `devPulse.recordStoreChange(...)` on `write`/`merge`.
+4. **`DynamicScreen`** — call `devPulse.recordScreenConfig(...)` on mount/focus.
 
 ## Sharing / Packaging for Your Team
 
@@ -110,7 +111,7 @@ yarn dist:linux  # Linux .AppImage (build on Linux/CI)
 
 > **macOS unsigned build note:** Because local builds are unsigned (`identity: null`), teammates opening the app for the first time can either **Right-click → Open** or run:
 > ```bash
-> xattr -cr "/Applications/Granite DevTools.app"
+> xattr -cr "/Applications/DevPulse.app"
 > ```
 
 ## Keyboard Shortcuts

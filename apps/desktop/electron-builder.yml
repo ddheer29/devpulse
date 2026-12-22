@@ -1,6 +1,6 @@
-appId: com.thoughts2binary.granite-devtools
-productName: Granite DevTools
-copyright: Copyright © 2026 Thoughts2Binary
+appId: com.devpulse.desktop
+productName: DevPulse
+copyright: Copyright © 2026 DevPulse
 electronVersion: 35.7.5
 
 directories:
@@ -27,18 +27,18 @@ mac:
     - zip
 
 dmg:
-  title: Granite DevTools ${version}
-  artifactName: Granite-DevTools-${version}-${arch}.dmg
+  title: DevPulse ${version}
+  artifactName: DevPulse-${version}-${arch}.dmg
 
 win:
   icon: resources/icon.png
-  artifactName: Granite-DevTools-Setup-${version}-${arch}.exe
+  artifactName: DevPulse-Setup-${version}-${arch}.exe
   target:
     - nsis
 
 linux:
   icon: resources/icon.png
   category: Development
-  artifactName: Granite-DevTools-${version}-${arch}.AppImage
+  artifactName: DevPulse-${version}-${arch}.AppImage
   target:
     - AppImage
