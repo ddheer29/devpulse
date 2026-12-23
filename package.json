@@ -8,16 +8,16 @@
     "apps/*"
   ],
   "scripts": {
-    "build:packages": "yarn workspace @devpulse/protocol build && yarn workspace @devpulse/client build && yarn workspace @devpulse/adapter build",
-    "build:desktop": "yarn workspace @devpulse/desktop build",
+    "build:packages": "yarn workspace @devpulse-tools/protocol build && yarn workspace @devpulse-tools/client build && yarn workspace @devpulse-tools/adapter build",
+    "build:desktop": "yarn workspace @devpulse-tools/desktop build",
     "build": "yarn build:packages && yarn build:desktop",
-    "dist:mac": "yarn build:packages && yarn workspace @devpulse/desktop dist:mac",
-    "dist:win": "yarn build:packages && yarn workspace @devpulse/desktop dist:win",
-    "dist:linux": "yarn build:packages && yarn workspace @devpulse/desktop dist:linux",
+    "dist:mac": "yarn build:packages && yarn workspace @devpulse-tools/desktop dist:mac",
+    "dist:win": "yarn build:packages && yarn workspace @devpulse-tools/desktop dist:win",
+    "dist:linux": "yarn build:packages && yarn workspace @devpulse-tools/desktop dist:linux",
     "publish:packages": "yarn build:packages && (cd packages/protocol && npm publish --registry https://registry.npmjs.org --access public) && (cd packages/client && npm publish --registry https://registry.npmjs.org --access public) && (cd packages/adapter && npm publish --registry https://registry.npmjs.org --access public)",
-    "dev": "yarn build:packages && yarn workspace @devpulse/desktop dev",
-    "start": "yarn workspace @devpulse/desktop start",
-    "typecheck": "yarn workspace @devpulse/protocol typecheck && yarn workspace @devpulse/client typecheck && yarn workspace @devpulse/adapter typecheck && yarn workspace @devpulse/desktop typecheck",
+    "dev": "yarn build:packages && yarn workspace @devpulse-tools/desktop dev",
+    "start": "yarn workspace @devpulse-tools/desktop start",
+    "typecheck": "yarn workspace @devpulse-tools/protocol typecheck && yarn workspace @devpulse-tools/client typecheck && yarn workspace @devpulse-tools/adapter typecheck && yarn workspace @devpulse-tools/desktop typecheck",
     "clean": "rm -rf packages/*/dist apps/*/dist apps/*/out"
   },
   "devDependencies": {

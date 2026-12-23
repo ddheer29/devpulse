@@ -3,7 +3,7 @@ import type {
   PerfMeasurePayload,
   RedactionOptions,
   SessionInfo,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 export interface DevToolsClientOptions {
   appName: string

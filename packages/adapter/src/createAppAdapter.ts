@@ -1,4 +1,4 @@
-import type {DevToolsClient} from '@devpulse/client'
+import type {DevToolsClient} from '@devpulse-tools/client'
 import {
   describeError,
   describeShape,
@@ -9,7 +9,7 @@ import {
   type ScreenConfigPayload,
   type StoreChangePayload,
   type StorePrefix,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 export interface AppAdapterOptions {
   /**
@@ -23,7 +23,7 @@ export interface AppAdapterOptions {
   includeScreenConfig?: boolean
   /**
    * When true, emit `network` events from `wrapMakeApiCall`. Defaults to false
-   * so XHR interception in `@devpulse/client` does not double-report.
+   * so XHR interception in `@devpulse-tools/client` does not double-report.
    */
   emitNetworkFromWrapper?: boolean
 }

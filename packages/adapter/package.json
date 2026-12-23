@@ -1,5 +1,5 @@
 {
-  "name": "@devpulse/adapter",
+  "name": "@devpulse-tools/adapter",
   "version": "0.1.0",
   "description": "Optional DevPulse adapter for tracing action flows, store diffs, screen configs, and API timings",
   "license": "MIT",
@@ -20,8 +20,8 @@
     }
   },
   "dependencies": {
-    "@devpulse/client": "0.1.0",
-    "@devpulse/protocol": "0.1.0"
+    "@devpulse-tools/client": "0.1.0",
+    "@devpulse-tools/protocol": "0.1.0"
   },
   "repository": {
     "type": "git",

@@ -25,7 +25,7 @@ Follow this guide to install **DevPulse** on your machine and connect any React 
 > Build from source in the `devpulse` repo:
 > ```bash
 > yarn install && yarn build:packages
-> yarn workspace @devpulse/desktop electron-builder --mac --x64   # Intel Mac
+> yarn workspace @devpulse-tools/desktop electron-builder --mac --x64   # Intel Mac
 > yarn dist:win                                                           # Windows (.exe)
 > yarn dist:linux                                                         # Linux (.AppImage)
 > ```
@@ -37,9 +37,9 @@ Follow this guide to install **DevPulse** on your machine and connect any React 
 ### Option A — Published package (recommended once published to npm / GitHub Packages)
 
 ```bash
-yarn add -D @devpulse/client
+yarn add -D @devpulse-tools/client
 # Optional, only if the app uses App Adapter:
-yarn add -D @devpulse/adapter
+yarn add -D @devpulse-tools/adapter
 ```
 
 ### Option B — Local sibling repo (no publishing required)
@@ -54,7 +54,7 @@ yarn add -D @devpulse/adapter
    ```bash
    cd devpulse && yarn install && yarn build:packages
    ```
-3. Map `@devpulse/{protocol,client,adapter}` in your app's `metro.config.js` (inside `extraNodeModules` and `watchFolders`):
+3. Map `@devpulse-tools/{protocol,client,adapter}` in your app's `metro.config.js` (inside `extraNodeModules` and `watchFolders`):
    ```js
    const fs = require('fs')
    const path = require('path')
@@ -67,7 +67,7 @@ yarn add -D @devpulse/adapter
      for (const pkg of ['protocol', 'client', 'app']) {
        const pkgPath = path.join(devtoolsRoot, pkg)
        if (fs.existsSync(pkgPath)) {
-         devtoolsModules[`@devpulse/${pkg}`] = pkgPath
+         devtoolsModules[`@devpulse-tools/${pkg}`] = pkgPath
          devtoolsWatchFolders.push(pkgPath)
        }
      }
@@ -86,7 +86,7 @@ Create `DevPulseConfig.js` at your app root (next to `index.js`):
 
 ```js
 import {NativeModules, Platform} from 'react-native'
-import {createDevToolsClient} from '@devpulse/client'
+import {createDevToolsClient} from '@devpulse-tools/client'
 
 // Auto-detects Metro host so Simulator uses `localhost` and physical phones use your LAN IP.
 const resolvePackagerHost = () => {
@@ -124,7 +124,7 @@ devtools.start()
 ### Optional App Adapter app (adds Intent Engine, `ls`/`gs`/`ps` stores & screens)
 
 ```js
-import {createAppAdapter} from '@devpulse/adapter'
+import {createAppAdapter} from '@devpulse-tools/adapter'
 
 // ...after creating `devtools` above:
 const devPulse = createAppAdapter(devtools, {
@@ -189,7 +189,7 @@ if (__DEV__) {
 
 | Problem | Fix |
 | --- | --- |
-| `Unable to resolve module @devpulse/client` | Restart Metro with `yarn start --reset-cache` (Metro only reads `metro.config.js` at startup). Confirm `devpulse/packages/*/dist` exists (`yarn build:packages`). |
+| `Unable to resolve module @devpulse-tools/client` | Restart Metro with `yarn start --reset-cache` (Metro only reads `metro.config.js` at startup). Confirm `devpulse/packages/*/dist` exists (`yarn build:packages`). |
 | Device stays at `All devices (0)` | Ensure **DevPulse** is open and showing green `ws://...:9091`. On Android, click **`adb reverse`**. On physical devices, verify same Wi-Fi and firewall allows port `9091`. |
 | Physical iPhone can't connect | Check `Info.plist` has `NSAllowsLocalNetworking = true` and `NSLocalNetworkUsageDescription` set, and confirm macOS Firewall allows **DevPulse**. |
 | `DevPulse can't be opened` (macOS) | Run `xattr -cr "/Applications/DevPulse.app"` or Right-click → Open. |

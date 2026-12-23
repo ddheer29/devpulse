@@ -19,4 +19,4 @@ export type {
   SessionInfo,
   StoreChangePayload,
   StorePrefix,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'

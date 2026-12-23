@@ -66,7 +66,7 @@ adb reverse tcp:9091 tcp:9091
 ## Connecting a React Native App
 
 ```ts
-import {createDevToolsClient} from '@devpulse/client'
+import {createDevToolsClient} from '@devpulse-tools/client'
 
 // Off by default outside __DEV__; pass `isEnabled: true` explicitly for QA/staging builds.
 export const devtools = createDevToolsClient({
@@ -81,8 +81,8 @@ devtools.start()
 ## Connecting any React Native app (Optional Adapter)
 
 ```ts
-import {createDevToolsClient} from '@devpulse/client'
-import {createAppAdapter} from '@devpulse/adapter'
+import {createDevToolsClient} from '@devpulse-tools/client'
+import {createAppAdapter} from '@devpulse-tools/adapter'
 
 export const devtools = createDevToolsClient({
   appName: 'host app',

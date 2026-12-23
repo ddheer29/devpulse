@@ -1,6 +1,6 @@
 import React, {useMemo, useState} from 'react'
 
-import type {StorePrefix} from '@devpulse/protocol'
+import type {StorePrefix} from '@devpulse-tools/protocol'
 
 import type {
   IntentTraceRecord,
@@ -86,7 +86,7 @@ export const InspectorTab = ({
             <div className="empty-state">
               <div className="empty-title">No Intent traces yet</div>
               <div className="empty-sub">
-                Wire <code>@devpulse/adapter</code> into{' '}
+                Wire <code>@devpulse-tools/adapter</code> into{' '}
                 <code>IntentLogger.ts</code> to stream step-by-step execution traces.
               </div>
             </div>

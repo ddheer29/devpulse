@@ -5,7 +5,7 @@ import {
   type EventChannel,
   type PerfMeasurePayload,
   type SessionInfo,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 import {installConsoleInterceptor} from './consoleInterceptor'
 import {

@@ -14,7 +14,7 @@ import type {
   ScreenConfigPayload,
   StoreChangePayload,
   StorePrefix,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 import type {ConnectedSession, ServerStatus} from '../../../main/collector'
 

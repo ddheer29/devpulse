@@ -1,5 +1,5 @@
 {
-  "name": "@devpulse/desktop",
+  "name": "@devpulse-tools/desktop",
   "productName": "DevPulse",
   "version": "0.1.0",
   "description": "Standalone React Native monitoring desktop app",
@@ -17,7 +17,7 @@
     "dist:dir": "electron-vite build && electron-builder --dir"
   },
   "dependencies": {
-    "@devpulse/protocol": "0.1.0",
+    "@devpulse-tools/protocol": "0.1.0",
     "ws": "^8.18.1"
   },
   "devDependencies": {

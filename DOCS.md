@@ -11,10 +11,10 @@
 2. [Comparison with Reactotron & Flipper](#2-comparison-with-reactotron--flipper)
 3. [System Architecture](#3-system-architecture)
 4. [Monorepo Layout](#4-monorepo-layout)
-5. [Wire Protocol Reference (`@devpulse/protocol`)](#5-wire-protocol-reference-devpulseprotocol)
-6. [Client SDK Reference (`@devpulse/client`)](#6-client-sdk-reference-devpulseclient)
-7. [App Adapter Reference (`@devpulse/adapter`)](#7-adapter-adapter-reference-devpulseadapter)
-8. [Desktop Application (`@devpulse/desktop`)](#8-desktop-application-devpulsedesktop)
+5. [Wire Protocol Reference (`@devpulse-tools/protocol`)](#5-wire-protocol-reference-devpulseprotocol)
+6. [Client SDK Reference (`@devpulse-tools/client`)](#6-client-sdk-reference-devpulseclient)
+7. [App Adapter Reference (`@devpulse-tools/adapter`)](#7-adapter-adapter-reference-devpulseadapter)
+8. [Desktop Application (`@devpulse-tools/desktop`)](#8-desktop-application-devpulsedesktop)
 9. [Integrating with `host app.mobile.react-native.v2`](#9-integrating-with-host appmobilereact-nativev2)
 10. [Security, Redaction & Production Safety](#10-security-redaction--production-safety)
 11. [Device Connectivity & Troubleshooting](#11-device-connectivity--troubleshooting)
@@ -36,7 +36,7 @@ It is designed to inspect four domains in real time:
 
 ### Core Design Principles
 
-- **Generic core, optional app adapter** — `@devpulse/client` works with any React Native app and has zero framework-specific dependencies.
+- **Generic core, optional app adapter** — `@devpulse-tools/client` works with any React Native app and has zero framework-specific dependencies.
 - **Zero production footprint** — disabled by default outside `__DEV__`; returns a no-op client stub when disabled so production builds incur no interception or socket overhead.
 - **Preserve security invariants** — sensitive headers, keys, tokens, and flagged Intent/store paths are automatically redacted or reduced to shape-only descriptions (matching host app's `IntentLogger`).
 - **Never stall the JS thread** — bounded FIFO ring buffer, batched WebSocket flushes, truncated body caps, and exponential-backoff reconnection.
@@ -49,13 +49,13 @@ It is designed to inspect four domains in real time:
 | Capability | Reactotron | Flipper | DevPulse |
 | --- | --- | --- | --- |
 | Standalone desktop app | Yes | Yes (deprecated/archived) | Yes (Electron + React + Vite) |
-| Works with any RN app | Yes | Yes | Yes (`@devpulse/client`) |
+| Works with any RN app | Yes | Yes | Yes (`@devpulse-tools/client`) |
 | Preserves all `console.warn` args | No (drops args after 1st) | Partial | Yes (full serialized `args[]`) |
 | Single-capture XHR (`fetch`/`axios`/`GNRequest`) | Yes | Plugin | Yes (with TTFB & download split) |
 | One-click cURL export | Limited | Plugin | Built-in |
 | Built-in JS FPS & dropped-frame chart | No | Plugin | Built-in |
 | Automatic sensitive header/key redaction | Manual | Manual | Built-in (enabled by default) |
-| Intent Engine step traces (shape-only) | No | No | Built-in (`@devpulse/adapter`) |
+| Intent Engine step traces (shape-only) | No | No | Built-in (`@devpulse-tools/adapter`) |
 | Live `ls`/`gs`/`ps` store tree + diffs | No | No | Built-in |
 | `DynamicScreen` config & mount timing | No | No | Built-in |
 | Opt-in QA/staging build flag | Custom | No | Built-in (`isEnabled`) |
@@ -74,14 +74,14 @@ flowchart LR
     LOG["console.* + ErrorUtils\n+ unhandledrejection"]
     PERF["requestAnimationFrame\n+ mark / measure / render"]
     GR["App Adapter\n(IntentLogger, createStore,\nDynamicScreen, makeApiCall)"]
-    SDK["@devpulse/client\nRingBuffer (600) + Batch (50 / 150ms)"]
+    SDK["@devpulse-tools/client\nRingBuffer (600) + Batch (50 / 150ms)"]
     NET --> SDK
     LOG --> SDK
     PERF --> SDK
     GR --> SDK
   end
 
-  subgraph Desktop["Electron Desktop App (@devpulse/desktop)"]
+  subgraph Desktop["Electron Desktop App (@devpulse-tools/desktop)"]
     WS["DevToolsCollector\nws://0.0.0.0:9091"]
     IPC["Main IPC + Preload\nwindow.devPulse"]
     STORE["useDevToolsStore\nBounded Maps + Derived ls/gs/ps"]
@@ -112,7 +112,7 @@ devpulse/
 ├── scripts/
 │   └── build-cjs.mjs                   # Rewrites TS CJS relative imports to `.cjs`
 ├── packages/
-│   ├── protocol/                       # @devpulse/protocol
+│   ├── protocol/                       # @devpulse-tools/protocol
 │   │   ├── package.json
 │   │   ├── tsconfig.json               # ESM + .d.ts build
 │   │   ├── tsconfig.cjs.json           # CommonJS build
@@ -122,7 +122,7 @@ devpulse/
 │   │       ├── redact.ts               # Header & sensitive-key redaction utilities
 │   │       ├── serialize.ts            # safeSerialize, describeShape, describeError, JSON utils
 │   │       └── curl.ts                 # buildCurlCommand() generator
-│   ├── client/                         # @devpulse/client
+│   ├── client/                         # @devpulse-tools/client
 │   │   ├── package.json
 │   │   ├── tsconfig.json
 │   │   ├── tsconfig.cjs.json
@@ -135,7 +135,7 @@ devpulse/
 │   │       ├── consoleInterceptor.ts   # console.*, ErrorUtils, unhandledrejection patch
 │   │       ├── perfMonitor.ts          # requestAnimationFrame FPS & dropped frame sampler
 │   │       └── createClient.ts         # createDevToolsClient() + no-op stub
-│   └── adapter/                        # @devpulse/adapter
+│   └── adapter/                        # @devpulse-tools/adapter
 │       ├── package.json
 │       ├── tsconfig.json
 │       ├── tsconfig.cjs.json
@@ -143,7 +143,7 @@ devpulse/
 │           ├── index.ts
 │           └── createAppAdapter.ts # Intent, store (ls/gs/ps), screen config, makeApiCall wrapper
 └── apps/
-    └── desktop/                        # @devpulse/desktop
+    └── desktop/                        # @devpulse-tools/desktop
         ├── package.json                # productName: "DevPulse"
         ├── electron.vite.config.ts     # electron-vite main/preload/renderer config
         ├── tsconfig.node.json
@@ -182,7 +182,7 @@ devpulse/
 
 ---
 
-## 5. Wire Protocol Reference (`@devpulse/protocol`)
+## 5. Wire Protocol Reference (`@devpulse-tools/protocol`)
 
 Constants:
 - `PROTOCOL_VERSION = 1`
@@ -291,12 +291,12 @@ Default serialization limits (`serialize.ts`):
 
 ---
 
-## 6. Client SDK Reference (`@devpulse/client`)
+## 6. Client SDK Reference (`@devpulse-tools/client`)
 
 ### 6.1 Quick Usage
 
 ```ts
-import {createDevToolsClient} from '@devpulse/client'
+import {createDevToolsClient} from '@devpulse-tools/client'
 
 export const devtools = createDevToolsClient({
   appName: 'MyApp',
@@ -376,7 +376,7 @@ devtools.start()
 
 ---
 
-## 7. App Adapter Reference (`@devpulse/adapter`)
+## 7. App Adapter Reference (`@devpulse-tools/adapter`)
 
 Created with `createAppAdapter(client, options)`.
 
@@ -401,7 +401,7 @@ Created with `createAppAdapter(client, options)`.
 
 ---
 
-## 8. Desktop Application (`@devpulse/desktop`)
+## 8. Desktop Application (`@devpulse-tools/desktop`)
 
 ### 8.1 Main Process & IPC
 
@@ -457,8 +457,8 @@ Created with `createAppAdapter(client, options)`.
 Example (`packages/core/src/devtools/index.ts`):
 
 ```ts
-import {createDevToolsClient} from '@devpulse/client'
-import {createAppAdapter} from '@devpulse/adapter'
+import {createDevToolsClient} from '@devpulse-tools/client'
+import {createAppAdapter} from '@devpulse-tools/adapter'
 
 export const devtools = createDevToolsClient({
   appName: 'host app',
@@ -490,7 +490,7 @@ Networking = {
 }
 ```
 
-*(HTTP bodies/headers/statuses are already captured once via the XHR interceptor in `@devpulse/client`, so `emitNetworkFromWrapper` stays `false` by default.)*
+*(HTTP bodies/headers/statuses are already captured once via the XHR interceptor in `@devpulse-tools/client`, so `emitNetworkFromWrapper` stays `false` by default.)*
 
 ### Step 4 — Hook `IntentLogger.ts`
 
