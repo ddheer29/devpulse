@@ -1,12 +1,16 @@
 {
   "name": "@devpulse/client",
   "version": "0.1.0",
-  "private": true,
+  "description": "Lightweight React Native client SDK for DevPulse (network, logs, errors, and JS FPS monitoring)",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "react-native": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -18,8 +22,31 @@
   "dependencies": {
     "@devpulse/protocol": "0.1.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ddheer29/devpulse.git",
+    "directory": "packages/client"
+  },
+  "homepage": "https://github.com/ddheer29/devpulse#readme",
+  "bugs": {
+    "url": "https://github.com/ddheer29/devpulse/issues"
+  },
+  "keywords": [
+    "react-native",
+    "devtools",
+    "devpulse",
+    "network-inspector",
+    "performance",
+    "logging",
+    "debugging"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node ../../scripts/build-cjs.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "yarn build"
   }
 }
