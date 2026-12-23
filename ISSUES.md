@@ -1,6 +1,6 @@
 # DevPulse — Issues & Fixes Log
 
-A running log of bugs, integration issues, root causes, and fixes encountered while building and connecting **DevPulse** with React Native / `gstack.mobile.react-native.v2`.
+A running log of bugs, integration issues, root causes, and fixes encountered while building and connecting **DevPulse** with React Native / `host app.mobile.react-native.v2`.
 
 ---
 
@@ -23,7 +23,7 @@ A running log of bugs, integration issues, root causes, and fixes encountered wh
 
 - **Status:** Resolved
 - **Date:** 2026-12-22
-- **Area:** `@devpulse/protocol`, `@devpulse/client`, `@devpulse/granite`
+- **Area:** `@devpulse/protocol`, `@devpulse/client`, `@devpulse/adapter`
 
 **Symptom**
 Requiring any compiled CommonJS package failed at runtime with:
@@ -36,7 +36,7 @@ The inline `node -e` script inside `packages/*/package.json` had double-escaped 
 
 **Fix**
 - Created a shared cross-platform script [scripts/build-cjs.mjs](./scripts/build-cjs.mjs) that rewrites relative `require("./...")` calls to `require("./....cjs")` safely via a JS replacer function.
-- Updated `build` scripts in `packages/protocol/package.json`, `packages/client/package.json`, and `packages/granite/package.json` to call `node ../../scripts/build-cjs.mjs`.
+- Updated `build` scripts in `packages/protocol/package.json`, `packages/client/package.json`, and `packages/adapter/package.json` to call `node ../../scripts/build-cjs.mjs`.
 
 **Verification**
 - Rebuilt all three packages and verified CJS `require()` exports, header redaction, `describeShape()`, and no-op mode.
@@ -59,7 +59,7 @@ When launching via `electron-vite dev`, macOS reads the bold menu bar name from 
 
 **Fix**
 - Added `"productName": "DevPulse"` to `apps/desktop/package.json`.
-- Called `app.setName('DevPulse')`, set `app.setAboutPanelOptions(...)` with the Granite logo, and installed a custom macOS menu (`About DevPulse`, `Hide DevPulse`, `Quit DevPulse`) in `apps/desktop/src/main/index.ts`.
+- Called `app.setName('DevPulse')`, set `app.setAboutPanelOptions(...)` with the DevPulse logo, and installed a custom macOS menu (`About DevPulse`, `Hide DevPulse`, `Quit DevPulse`) in `apps/desktop/src/main/index.ts`.
 
 **Verification**
 - Packaged via `electron-builder --mac` (`apps/desktop/electron-builder.yml`) producing `DevPulse-0.1.0-arm64.dmg` and `DevPulse-0.1.0-arm64-mac.zip`.
@@ -73,7 +73,7 @@ When launching via `electron-vite dev`, macOS reads the bold menu bar name from 
 
 - **Status:** Resolved
 - **Date:** 2026-12-22
-- **Area:** `gstack.mobile.react-native.v2` Metro bundler + `@devpulse/*` exports
+- **Area:** `host app.mobile.react-native.v2` Metro bundler + `@devpulse/*` exports
 
 **Symptom**
 Reloading the iOS app threw:
@@ -89,11 +89,11 @@ Error: Unable to resolve module @devpulse/client from .../packages/mobile/DevPul
 - Added `"react-native": "./dist/index.js"` (top-level and inside `exports["."]`) to:
   - `packages/protocol/package.json`
   - `packages/client/package.json`
-  - `packages/granite/package.json`
+  - `packages/adapter/package.json`
 - Restarted Metro with `yarn start --reset-cache`.
 
 **Verification**
-- Verified via `metro-resolver` that `@devpulse/client`, `@devpulse/granite`, and `@devpulse/protocol` all resolve directly to `dist/index.js`.
+- Verified via `metro-resolver` that `@devpulse/client`, `@devpulse/adapter`, and `@devpulse/protocol` all resolve directly to `dist/index.js`.
 
 ---
 
@@ -127,7 +127,7 @@ App bundled cleanly and Electron was confirmed listening on `*:9091`, yet DevPul
 
 - **Status:** Resolved
 - **Date:** 2026-12-22
-- **Area:** `@devpulse/client`, `@devpulse/desktop`, `gstack` dev config
+- **Area:** `@devpulse/client`, `@devpulse/desktop`, `host app` dev config
 
 **Symptom**
 Reloading the iPhone app 3 times from Metro resulted in **4 entries** in the device dropdown (`All devices (4)`): 1 live (`●`) and 3 stale disconnected (`○`) entries with random IDs (`dev-mxyukpq5-eczwt5`, `dev-mxyuka74-2qny0n`, etc.).
@@ -140,7 +140,7 @@ Reloading the iPhone app 3 times from Metro resulted in **4 entries** in the dev
 **Fix**
 1. **Stable `deviceId` in client SDK** (`packages/client/src/createClient.ts`):
    - Falls back to `${appName}-${platform}-${osVersion}` (lowercased, hyphenated) instead of a random `dev-xxxxx` ID when `deviceName` isn't provided.
-2. **Readable device model name in `gstack`** (`gstack.mobile.react-native.v2/packages/mobile/DevPulseConfig.js`):
+2. **Readable device model name in `host app`** (`host app.mobile.react-native.v2/packages/mobile/DevPulseConfig.js`):
    - Passes `deviceName` from `react-native-device-info` (`getModel()`), safely falling back to `'iOS Device'` / `'Android Device'` if unavailable.
 3. **Deduplicate by `deviceId` on desktop** (`apps/desktop/src/main/collector.ts`, `apps/desktop/src/renderer/src/store/useDevToolsStore.ts`, `apps/desktop/src/renderer/src/components/TopBar.tsx`):
    - Reconnecting from the same `deviceId` replaces the stale session entry in place instead of creating a new row.
@@ -152,7 +152,7 @@ Reloading the iPhone app 3 times from Metro resulted in **4 entries** in the dev
 - Passed `@devpulse/client` build, `@devpulse/client` and `@devpulse/desktop` typechecks, and `yarn build:desktop`.
 
 **Follow-up Action**
-- Restart DevPulse (`yarn dev`) to pick up the main-process `collector.ts` update, then reload the iPhone app — it will remain a single device entry (e.g. `gstack · iPhone (ios)`) across reloads.
+- Restart DevPulse (`yarn dev`) to pick up the main-process `collector.ts` update, then reload the iPhone app — it will remain a single device entry (e.g. `host app · iPhone (ios)`) across reloads.
 
 ---
 

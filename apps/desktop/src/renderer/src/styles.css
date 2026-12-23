@@ -989,7 +989,7 @@ code {
   color: var(--accent);
 }
 
-/* Granite Tab */
+/* Inspector Tab */
 .trace-list,
 .screen-list {
   display: flex;

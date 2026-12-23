@@ -1,7 +1,7 @@
 export const PROTOCOL_VERSION = 1
 export const DEFAULT_PORT = 9091
 
-export type EventChannel = 'session' | 'network' | 'logs' | 'perf' | 'granite'
+export type EventChannel = 'session' | 'network' | 'logs' | 'perf' | 'app'
 
 export type LogLevel = 'debug' | 'log' | 'info' | 'warn' | 'error' | 'fatal'
 
@@ -54,13 +54,13 @@ export interface SessionInfo {
   deviceName?: string
   isEmulator?: boolean
   isDev: boolean
-  isGranite: boolean
+  hasAdapter: boolean
   startedAt: number
 }
 
 export interface NetworkRequestStartPayload {
   requestId: string
-  source: 'fetch' | 'xhr' | 'granite' | 'custom'
+  source: 'fetch' | 'xhr' | 'adapter' | 'custom'
   method: string
   url: string
   headers: Record<string, string>
@@ -199,14 +199,14 @@ export type PerfEvent =
   | DevToolsEnvelope<'perf', 'mark', PerfMarkPayload>
   | DevToolsEnvelope<'perf', 'measure', PerfMeasurePayload>
 
-export type GraniteEvent =
-  | DevToolsEnvelope<'granite', 'intent.trace', IntentTracePayload>
-  | DevToolsEnvelope<'granite', 'store.change', StoreChangePayload>
-  | DevToolsEnvelope<'granite', 'screen.config', ScreenConfigPayload>
+export type AppEvent =
+  | DevToolsEnvelope<'app', 'intent.trace', IntentTracePayload>
+  | DevToolsEnvelope<'app', 'store.change', StoreChangePayload>
+  | DevToolsEnvelope<'app', 'screen.config', ScreenConfigPayload>
 
 export type AnyDevToolsEvent =
   | NetworkEvent
   | LogEvent
   | PerfEvent
-  | GraniteEvent
+  | AppEvent
   | DevToolsEnvelope<'session', 'hello', SessionInfo>

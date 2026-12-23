@@ -1,7 +1,7 @@
 # DevPulse — Comprehensive Technical Documentation
 
-> Version `0.1.0` · Standalone React Native & Granite monitoring desktop app  
-> Location: `/Users/divyangdheer/Developer/granite-devtools`
+> Version `0.1.0` · Standalone React Native & Inspector monitoring desktop app  
+> Location: `/Users/divyangdheer/Developer/devpulse`
 
 ---
 
@@ -13,9 +13,9 @@
 4. [Monorepo Layout](#4-monorepo-layout)
 5. [Wire Protocol Reference (`@devpulse/protocol`)](#5-wire-protocol-reference-devpulseprotocol)
 6. [Client SDK Reference (`@devpulse/client`)](#6-client-sdk-reference-devpulseclient)
-7. [Granite Adapter Reference (`@devpulse/granite`)](#7-granite-adapter-reference-devpulsegranite)
+7. [App Adapter Reference (`@devpulse/adapter`)](#7-adapter-adapter-reference-devpulseadapter)
 8. [Desktop Application (`@devpulse/desktop`)](#8-desktop-application-devpulsedesktop)
-9. [Integrating with `gstack.mobile.react-native.v2`](#9-integrating-with-gstackmobilereact-nativev2)
+9. [Integrating with `host app.mobile.react-native.v2`](#9-integrating-with-host appmobilereact-nativev2)
 10. [Security, Redaction & Production Safety](#10-security-redaction--production-safety)
 11. [Device Connectivity & Troubleshooting](#11-device-connectivity--troubleshooting)
 12. [Development, Build & Scripts](#12-development-build--scripts)
@@ -25,20 +25,20 @@
 
 ## 1. Overview & Goals
 
-**DevPulse** is a standalone desktop monitoring application (Electron + React + TypeScript) paired with a lightweight, zero-overhead-when-disabled React Native SDK and an optional Granite/gstack adapter.
+**DevPulse** is a standalone desktop monitoring application (Electron + React + TypeScript) paired with a lightweight, zero-overhead-when-disabled React Native SDK and an optional Inspector/host app adapter.
 
 It is designed to inspect four domains in real time:
 
 1. **API / Network Calls** — HTTP method, status, endpoint, request/response headers & JSON bodies, TTFB/download timing breakdown, and one-click cURL export.
 2. **Logs & Errors** — `console.debug/log/info/warn/error`, unhandled JS errors (`ErrorUtils`), and unhandled promise rejections, preserving **every argument** and full stack traces.
 3. **Performance** — JS-thread FPS and dropped-frame sampling (`requestAnimationFrame`), API P95 latency, slow screen mounts, React `<Profiler>` render timings, and custom marks/measures.
-4. **Granite-Specific Internals** — Intent Engine execution traces (with shape-only safety for sensitive actions), live reconstructed `ls` / `gs` / `ps` store trees + mutation history, and `DynamicScreen` JSON config / mount timings.
+4. **Inspector-Specific Internals** — Intent Engine execution traces (with shape-only safety for sensitive actions), live reconstructed `ls` / `gs` / `ps` store trees + mutation history, and `DynamicScreen` JSON config / mount timings.
 
 ### Core Design Principles
 
-- **Generic core, optional Granite adapter** — `@devpulse/client` works with any React Native app and has zero Granite dependencies.
+- **Generic core, optional app adapter** — `@devpulse/client` works with any React Native app and has zero framework-specific dependencies.
 - **Zero production footprint** — disabled by default outside `__DEV__`; returns a no-op client stub when disabled so production builds incur no interception or socket overhead.
-- **Preserve security invariants** — sensitive headers, keys, tokens, and flagged Intent/store paths are automatically redacted or reduced to shape-only descriptions (matching gstack's `IntentLogger`).
+- **Preserve security invariants** — sensitive headers, keys, tokens, and flagged Intent/store paths are automatically redacted or reduced to shape-only descriptions (matching host app's `IntentLogger`).
 - **Never stall the JS thread** — bounded FIFO ring buffer, batched WebSocket flushes, truncated body caps, and exponential-backoff reconnection.
 - **Session replayability** — supports session export/import JSON for sharing and inspecting captured runs offline.
 
@@ -55,7 +55,7 @@ It is designed to inspect four domains in real time:
 | One-click cURL export | Limited | Plugin | Built-in |
 | Built-in JS FPS & dropped-frame chart | No | Plugin | Built-in |
 | Automatic sensitive header/key redaction | Manual | Manual | Built-in (enabled by default) |
-| Intent Engine step traces (shape-only) | No | No | Built-in (`@devpulse/granite`) |
+| Intent Engine step traces (shape-only) | No | No | Built-in (`@devpulse/adapter`) |
 | Live `ls`/`gs`/`ps` store tree + diffs | No | No | Built-in |
 | `DynamicScreen` config & mount timing | No | No | Built-in |
 | Opt-in QA/staging build flag | Custom | No | Built-in (`isEnabled`) |
@@ -69,11 +69,11 @@ It is designed to inspect four domains in real time:
 
 ```mermaid
 flowchart LR
-  subgraph RN["React Native App (gstack or any RN app)"]
+  subgraph RN["React Native App (host app or any RN app)"]
     NET["XMLHttpRequest\n(fetch / axios / GNRequest)"]
     LOG["console.* + ErrorUtils\n+ unhandledrejection"]
     PERF["requestAnimationFrame\n+ mark / measure / render"]
-    GR["Granite Adapter\n(IntentLogger, createStore,\nDynamicScreen, makeApiCall)"]
+    GR["App Adapter\n(IntentLogger, createStore,\nDynamicScreen, makeApiCall)"]
     SDK["@devpulse/client\nRingBuffer (600) + Batch (50 / 150ms)"]
     NET --> SDK
     LOG --> SDK
@@ -85,7 +85,7 @@ flowchart LR
     WS["DevToolsCollector\nws://0.0.0.0:9091"]
     IPC["Main IPC + Preload\nwindow.devPulse"]
     STORE["useDevToolsStore\nBounded Maps + Derived ls/gs/ps"]
-    UI["Tabs: Network | Logs |\nPerformance | Granite"]
+    UI["Tabs: Network | Logs |\nPerformance | Inspector"]
     WS --> IPC --> STORE --> UI
   end
 
@@ -104,7 +104,7 @@ flowchart LR
 ## 4. Monorepo Layout
 
 ```text
-granite-devtools/
+devpulse/
 ├── package.json                        # Root Yarn workspaces & orchestration scripts
 ├── tsconfig.base.json                  # Shared strict TS base config (ES2022, bundler)
 ├── README.md                           # Quick-start guide
@@ -135,13 +135,13 @@ granite-devtools/
 │   │       ├── consoleInterceptor.ts   # console.*, ErrorUtils, unhandledrejection patch
 │   │       ├── perfMonitor.ts          # requestAnimationFrame FPS & dropped frame sampler
 │   │       └── createClient.ts         # createDevToolsClient() + no-op stub
-│   └── granite/                        # @devpulse/granite
+│   └── adapter/                        # @devpulse/adapter
 │       ├── package.json
 │       ├── tsconfig.json
 │       ├── tsconfig.cjs.json
 │       └── src/
 │           ├── index.ts
-│           └── createGraniteAdapter.ts # Intent, store (ls/gs/ps), screen config, makeApiCall wrapper
+│           └── createAppAdapter.ts # Intent, store (ls/gs/ps), screen config, makeApiCall wrapper
 └── apps/
     └── desktop/                        # @devpulse/desktop
         ├── package.json                # productName: "DevPulse"
@@ -149,7 +149,7 @@ granite-devtools/
         ├── tsconfig.node.json
         ├── tsconfig.web.json
         ├── resources/
-        │   └── icon.png                # 512x512 Granite logo for Dock / window icon
+        │   └── icon.png                # 512x512 DevPulse logo for Dock / window icon
         └── src/
             ├── main/
             │   ├── index.ts            # Electron lifecycle, custom app menu, icon, IPC
@@ -177,7 +177,7 @@ granite-devtools/
                         ├── NetworkTab.tsx
                         ├── LogsTab.tsx
                         ├── PerformanceTab.tsx
-                        └── GraniteTab.tsx
+                        └── InspectorTab.tsx
 ```
 
 ---
@@ -209,7 +209,7 @@ Every message sent from the React Native client to the desktop collector is JSON
     deviceName?: string,
     isEmulator?: boolean,
     isDev: boolean,
-    isGranite: boolean,
+    hasAdapter: boolean,
     startedAt: number,
   }
 }
@@ -236,7 +236,7 @@ Every message sent from the React Native client to the desktop collector is JSON
   deviceId: string,
   seq: number,       // monotonically increasing per client session
   ts: number,        // epoch ms when emitted on device
-  channel: 'session' | 'network' | 'logs' | 'perf' | 'granite',
+  channel: 'session' | 'network' | 'logs' | 'perf' | 'app',
   type: string,
   payload: unknown,
 }
@@ -258,16 +258,16 @@ Every message sent from the React Native client to the desktop collector is JSON
 
 | Channel | `type` | Key Payload Fields |
 | --- | --- | --- |
-| `network` | `request.start` | `requestId`, `source` (`'fetch' \| 'xhr' \| 'granite' \| 'custom'`), `method`, `url`, `headers`, `body?`, `bodySize?`, `startedAt` |
+| `network` | `request.start` | `requestId`, `source` (`'fetch' \| 'xhr' \| 'app' \| 'custom'`), `method`, `url`, `headers`, `body?`, `bodySize?`, `startedAt` |
 | `network` | `request.end` | `requestId`, `status`, `statusText?`, `headers`, `body?`, `bodySize?`, `durationMs`, `endedAt`, `ttfbMs?`, `isTruncated?` |
 | `network` | `request.error` | `requestId`, `errorName?`, `message`, `durationMs`, `endedAt`, `isAborted?` |
 | `logs` | `entry` | `level` (`debug \| log \| info \| warn \| error \| fatal`), `tag?`, `message`, `args[]`, `stack?`, `isUnhandled?` |
 | `perf` | `fps.sample` | `fps`, `frameCount`, `droppedFrames`, `worstFrameMs`, `windowMs` |
 | `perf` | `mark` | `name`, `detail?` |
 | `perf` | `measure` | `name`, `durationMs`, `startTs`, `endTs`, `category?` (`screen \| render \| api \| intent \| startup \| custom`), `detail?` |
-| `granite` | `intent.trace` | `traceId`, `intentId?`, `trigger?`, `screenRoute?`, `phase` (`start \| action.start \| action.end \| action.error \| end \| warn`), `actionType?`, `outcome?` (`ok \| error \| skipped \| blocked`), `durationMs?`, `valueShape?`, `errorSummary?`, `message?`, `meta?` |
-| `granite` | `store.change` | `store` (`ls \| gs \| ps`), `operation` (`write \| merge \| snapshot`), `path`, `version`, `screenRoute?`, `isSuccess`, `reason?`, `previousShape?`, `nextShape?`, `previousValue?`, `nextValue?`, `isRedacted?` |
-| `granite` | `screen.config` | `route`, `title?`, `componentCount`, `hasActionFlows`, `hasOnLoad`, `overlayCount`, `mountDurationMs?`, `config?` |
+| `app` | `intent.trace` | `traceId`, `intentId?`, `trigger?`, `screenRoute?`, `phase` (`start \| action.start \| action.end \| action.error \| end \| warn`), `actionType?`, `outcome?` (`ok \| error \| skipped \| blocked`), `durationMs?`, `valueShape?`, `errorSummary?`, `message?`, `meta?` |
+| `app` | `store.change` | `store` (`ls \| gs \| ps`), `operation` (`write \| merge \| snapshot`), `path`, `version`, `screenRoute?`, `isSuccess`, `reason?`, `previousShape?`, `nextShape?`, `previousValue?`, `nextValue?`, `isRedacted?` |
+| `app` | `screen.config` | `route`, `title?`, `componentCount`, `hasActionFlows`, `hasOnLoad`, `overlayCount`, `mountDurationMs?`, `config?` |
 
 ### 5.3 Protocol Utilities
 
@@ -319,7 +319,7 @@ devtools.start()
 | `deviceName` | `string` | random `dev-...` | Also used to derive `deviceId`. |
 | `isEmulator` | `boolean` | `undefined` | Marks simulator/emulator sessions. |
 | `isEnabled` | `boolean` | `Boolean(globalThis.__DEV__)` | When `false`, returns a zero-overhead no-op stub. |
-| `isGranite` | `boolean` | `false` | Automatically set to `true` by `createGraniteAdapter`. |
+| `hasAdapter` | `boolean` | `false` | Automatically set to `true` by `createAppAdapter`. |
 | `host` | `string` | `'localhost'` | Desktop collector host (`localhost` works with Simulator & `adb reverse`). |
 | `port` | `number` | `9091` | Desktop collector WebSocket port. |
 | `maxBufferSize` | `number` | `600` | Max queued events before dropping oldest (FIFO). |
@@ -343,7 +343,7 @@ devtools.start()
 - `mark(name, detail?)` — records a timestamped perf mark and emits `perf/mark`.
 - `measure(name, startMarkOrTs, category?, detail?)` — computes duration from a mark name or epoch timestamp and emits `perf/measure`.
 - `recordRender(id, phase, actualDuration, baseDuration?)` — convenient hook for React `<Profiler onRender={...}>`.
-- `setGraniteFlag(isGranite)` — toggles `SessionInfo.isGranite`.
+- `setAdapterFlag(hasAdapter)` — toggles `SessionInfo.hasAdapter`.
 - `use(plugin)` — installs a `DevToolsPlugin` and returns its cleanup function.
 - `isConnected()` — returns `true` when the WebSocket is currently open.
 
@@ -376,11 +376,11 @@ devtools.start()
 
 ---
 
-## 7. Granite Adapter Reference (`@devpulse/granite`)
+## 7. App Adapter Reference (`@devpulse/adapter`)
 
-Created with `createGraniteAdapter(client, options)`.
+Created with `createAppAdapter(client, options)`.
 
-### 7.1 `GraniteAdapterOptions`
+### 7.1 `AppAdapterOptions`
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -392,11 +392,11 @@ Created with `createGraniteAdapter(client, options)`.
 
 | Method | Behaviour |
 | --- | --- |
-| `recordIntentTrace(payload)` | Emits `granite/intent.trace`. If `durationMs` and `actionType` are set, also emits a `perf/measure` with `category: 'intent'`. |
+| `recordIntentTrace(payload)` | Emits `app/intent.trace`. If `durationMs` and `actionType` are set, also emits a `perf/measure` with `category: 'intent'`. |
 | `recordIntentActionResult({traceId, intentId?, actionType, screenRoute?, durationMs?, result?, error?})` | Safe convenience helper: logs `describeShape(result)` on success and `describeError(error)` on error — never sends raw payloads. |
-| `recordStoreChange(input)` | Emits `granite/store.change`. If `input.isSensitive` or `isSensitiveKey(input.path)` is true, sets `isRedacted: true` and strips `previousValue`/`nextValue`. |
+| `recordStoreChange(input)` | Emits `app/store.change`. If `input.isSensitive` or `isSensitiveKey(input.path)` is true, sets `isRedacted: true` and strips `previousValue`/`nextValue`. |
 | `recordStoreSnapshot(store, rootValue, screenRoute?)` | Emits a full `operation: 'snapshot'` event for `'ls'`, `'gs'`, or `'ps'`. |
-| `recordScreenConfig(input)` | Emits `granite/screen.config` plus a `perf/measure` with `category: 'screen'` when `mountDurationMs` is present. |
+| `recordScreenConfig(input)` | Emits `app/screen.config` plus a `perf/measure` with `category: 'screen'` when `mountDurationMs` is present. |
 | `wrapMakeApiCall(fn)` | Wraps `Networking.makeApiCall` to time API calls and emit `perf/measure` (`category: 'api'`). |
 
 ---
@@ -433,7 +433,7 @@ Created with `createGraniteAdapter(client, options)`.
 1. **Network** — Search by URL/method, filter by HTTP method & status bucket (`2xx/3xx`, `4xx/5xx/Error`, `Pending`), split-pane inspector with **Response**, **Request**, **Headers**, **Timing** (Total / TTFB / Download visual bar), and **Copy as cURL**.
 2. **Logs** — Search message/tag/stack, toggle level pills (`debug`, `log`, `info`, `warn`, `error`, `fatal`), crash badges for unhandled errors, collapsible argument tree, formatted stack trace, and **Copy JSON**.
 3. **Performance** — KPI strip (Avg JS FPS, Min JS FPS, Dropped Frames, API P95 Latency, Slowest Measure), SVG FPS area chart with drop highlights (<48 FPS yellow, <35 FPS red), category-filterable timing waterfall (`api`, `screen`, `render`, `intent`, `custom`), and custom marks chips.
-4. **Granite** — Three sub-tabs:
+4. **Inspector** — Three sub-tabs:
    - **Intent Engine**: Grouped trace cards keyed by `traceId` showing trigger, route, outcome badge, per-step duration, green shape pills, and red error summaries.
    - **Stores (`ls`/`gs`/`ps`)**: Switch between Local, Global, and Persistent stores; left pane shows live reconstructed JSON tree, right pane shows chronological before/after diffs (or `shape-only` badges for redacted paths).
    - **Dynamic Screens**: Route cards showing component/overlay counts, `actionflows`/`onLoad` badges, mount timing, and collapsible screen JSON config viewer.
@@ -444,13 +444,13 @@ Created with `createGraniteAdapter(client, options)`.
 - **Shortcuts**:
   - `Cmd/Ctrl + K` — Focus search input in active tab
   - `Cmd/Ctrl + L` — Clear current session events
-  - `1` / `2` / `3` / `4` — Switch tabs (Network / Logs / Performance / Granite) when not typing in an input
+  - `1` / `2` / `3` / `4` — Switch tabs (Network / Logs / Performance / Inspector) when not typing in an input
 
 ---
 
-## 9. Integrating with `gstack.mobile.react-native.v2`
+## 9. Integrating with `host app.mobile.react-native.v2`
 
-> Not yet wired into `gstack` — kept separate so integration is explicit and reviewable.
+> Not yet wired into `host app` — kept separate so integration is explicit and reviewable.
 
 ### Step 1 — Create a single dev-gated instance
 
@@ -458,17 +458,17 @@ Example (`packages/core/src/devtools/index.ts`):
 
 ```ts
 import {createDevToolsClient} from '@devpulse/client'
-import {createGraniteAdapter} from '@devpulse/granite'
+import {createAppAdapter} from '@devpulse/adapter'
 
 export const devtools = createDevToolsClient({
-  appName: 'gstack',
+  appName: 'host app',
   // Off by default outside __DEV__; flip explicitly for internal QA/staging builds.
   isEnabled: typeof __DEV__ !== 'undefined' && __DEV__,
   host: 'localhost', // Use your machine's LAN IP for physical devices
   port: 9091,
 })
 
-export const devPulse = createGraniteAdapter(devtools, {
+export const devPulse = createAppAdapter(devtools, {
   sensitiveStorePaths: [/cardData/i, /wrappedKey/i, /keyRef/i, /decrypted/i],
 })
 ```
@@ -513,9 +513,9 @@ When a screen mounts, measure elapsed time and call `devPulse.recordScreenConfig
    - `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`, `x-auth-token`, `x-csrf-token`, `x-access-token`
 3. **Default sensitive key pattern** (`redact.ts`):
    - `/(password|passwd|secret|token|api[-_]?key|pan|cvv|cvc|pin|card[-_]?number|ssn|wrapped[-_]?key|private[-_]?key|key[-_]?ref)/i`
-4. **Shape-only invariant**: Matches gstack's `IntentLogger` so sensitive Intent action results (`crypto.*`, decrypted card data) and redacted store paths only transmit type/key shapes (e.g. `{keyRef, wrappedKey}`, `string(44)`).
+4. **Shape-only invariant**: Matches host app's `IntentLogger` so sensitive Intent action results (`crypto.*`, decrypted card data) and redacted store paths only transmit type/key shapes (e.g. `{keyRef, wrappedKey}`, `string(44)`).
 5. **Electron hardening**: `contextIsolation: true`, `nodeIntegration: false`, typed `contextBridge` API only.
-6. **Remember before shipping gstack**: Do not leave `link:` paths in committed `package.json` files (per gstack's `coding-guidelines.md`).
+6. **Remember before shipping host app**: Do not leave `link:` paths in committed `package.json` files (per host app's `coding-guidelines.md`).
 
 ---
 
@@ -532,19 +532,19 @@ When a screen mounts, measure elapsed time and call `devPulse.recordScreenConfig
 
 - **Top-left macOS menu bar says `Electron` in dev mode**: Expected when running via `electron-vite dev` — macOS reads `CFBundleName` from `node_modules/electron/dist/Electron.app/Contents/Info.plist`. All custom window titles, About panel, menu items, and Dock icon show **DevPulse**, and a packaged `.app`/`.dmg` build displays **DevPulse** everywhere.
 - **No events arriving from Android emulator**: Verify `adb devices` lists your emulator, then click **adb reverse** in the top bar (or run `adb reverse tcp:9091 tcp:9091`).
-- **Port `9091` already in use**: Close any previous `granite-devtools` instance. The status pill displays the bind error message directly if the server fails to start.
+- **Port `9091` already in use**: Close any previous `devpulse` instance. The status pill displays the bind error message directly if the server fails to start.
 - **Duplicate API entries**: Ensure `emitNetworkFromWrapper` stays `false` when `captureNetwork: true` (the defaults).
 
 ---
 
 ## 12. Development, Build & Scripts
 
-Run from `/Users/divyangdheer/Developer/granite-devtools`:
+Run from `/Users/divyangdheer/Developer/devpulse`:
 
 | Command | Description |
 | --- | --- |
 | `yarn install` | Installs dependencies across all workspaces |
-| `yarn build:packages` | Compiles `protocol`, `client`, and `granite` (ESM, `.d.ts`, and CJS via `scripts/build-cjs.mjs`) |
+| `yarn build:packages` | Compiles `protocol`, `client`, and `app` (ESM, `.d.ts`, and CJS via `scripts/build-cjs.mjs`) |
 | `yarn build:desktop` | Builds Electron main, preload, and renderer bundles with `electron-vite` |
 | `yarn build` | Runs `build:packages` then `build:desktop` |
 | `yarn dist:mac` | Builds packages + macOS `.dmg` & `.zip` into `apps/desktop/release/` |
@@ -568,5 +568,5 @@ The three library packages emit both ESM (`.js` + `.d.ts`) for bundlers like Met
 - **Request replay & diffing**: Add one-click replay from the Network tab and side-by-side response diffing.
 - **Live store snapshot button**: Wire the existing `requestSnapshot` `ServerCommandMessage` so the desktop UI can pull current `ls`/`gs`/`ps` trees on demand.
 - **Remote QA session upload**: Optional backend uploader for opt-in QA/staging builds so testers can share sessions without USB/LAN access.
-- **gstack integration**: Wire the 4 hook points in `gstack.mobile.react-native.v2` behind `__DEV__` (and optional QA flag).
+- **host app integration**: Wire the 4 hook points in `host app.mobile.react-native.v2` behind `__DEV__` (and optional QA flag).
 - **Custom port configuration**: Expose collector port setting in the desktop UI + `env` override.

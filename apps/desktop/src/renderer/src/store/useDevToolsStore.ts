@@ -189,7 +189,7 @@ export const useDevToolsStore = () => {
             ...(ev.payload as PerfMarkPayload),
           })
         }
-      } else if (ev.channel === 'granite') {
+      } else if (ev.channel === 'app') {
         if (ev.type === 'intent.trace') {
           nextIntents.push({
             id: uid,

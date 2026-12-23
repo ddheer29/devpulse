@@ -3,7 +3,7 @@ import React from 'react'
 import type {ConnectedSession, ServerStatus} from '../../../main/collector'
 import devPulseLogo from '../assets/devpulse-icon.svg'
 
-export type ActiveTab = 'network' | 'logs' | 'performance' | 'granite'
+export type ActiveTab = 'network' | 'logs' | 'performance' | 'inspector'
 
 export interface TopBarProps {
   status: ServerStatus

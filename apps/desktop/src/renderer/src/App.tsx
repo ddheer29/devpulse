@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react'
 
-import {GraniteTab} from './components/GraniteTab'
+import {InspectorTab} from './components/InspectorTab'
 import {LogsTab} from './components/LogsTab'
 import {NetworkTab} from './components/NetworkTab'
 import {PerformanceTab} from './components/PerformanceTab'
@@ -34,7 +34,7 @@ export const App = () => {
         if (e.key === '1') setActiveTab('network')
         if (e.key === '2') setActiveTab('logs')
         if (e.key === '3') setActiveTab('performance')
-        if (e.key === '4') setActiveTab('granite')
+        if (e.key === '4') setActiveTab('inspector')
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -129,9 +129,9 @@ export const App = () => {
         </button>
         <button
           type="button"
-          className={`nav-tab ${activeTab === 'granite' ? 'is-active' : ''}`}
-          onClick={() => setActiveTab('granite')}>
-          <span>Granite</span>
+          className={`nav-tab ${activeTab === 'inspector' ? 'is-active' : ''}`}
+          onClick={() => setActiveTab('inspector')}>
+          <span>Inspector</span>
           <span className="nav-count">
             {store.intentTraces.length + store.storeChanges.length}
           </span>
@@ -152,8 +152,8 @@ export const App = () => {
             marks={store.marks}
           />
         )}
-        {activeTab === 'granite' && (
-          <GraniteTab
+        {activeTab === 'inspector' && (
+          <InspectorTab
             intentTraces={store.intentTraces}
             storeChanges={store.storeChanges}
             storeSnapshots={store.storeSnapshots}

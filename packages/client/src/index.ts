@@ -6,7 +6,7 @@ export type {
   DevToolsEnvelope,
   EventChannel,
   FpsSamplePayload,
-  GraniteEvent,
+  AppEvent,
   IntentTracePayload,
   LogEntryPayload,
   LogLevel,

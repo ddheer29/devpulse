@@ -20,10 +20,10 @@ Query or refresh the graph with the local executable.
 
 The initial graph covers code and was generated locally without an API key. Codex project guidance is in `AGENTS.md`.
 
-A standalone desktop monitoring tool for React Native apps (inspired by Reactotron & Flipper), built for **gstack / Granite** first while keeping the core SDK generic for any React Native app.
+A standalone desktop monitoring tool for React Native apps (inspired by Reactotron & Flipper), built for **any React Native app** first while keeping the core SDK generic for any React Native app.
 
 > For team onboarding & step-by-step installation, see **[SETUP.md](./SETUP.md)**.  
-> For full architecture, wire protocol reference, SDK/adapter APIs, gstack hook points, security rules, and troubleshooting, see **[DOCS.md](./DOCS.md)**.  
+> For full architecture, wire protocol reference, SDK/adapter APIs, host app hook points, security rules, and troubleshooting, see **[DOCS.md](./DOCS.md)**.  
 > For bugs, root causes, and fixes encountered during development, see **[ISSUES.md](./ISSUES.md)**.
 
 ## Features (v1)
@@ -31,17 +31,17 @@ A standalone desktop monitoring tool for React Native apps (inspired by Reactotr
 - **API / Network Inspector** — captures `fetch`, `XMLHttpRequest`, and optional `coreNetworkingResolver` hooks with method/status/search filters, duration & timing breakdown, headers, request/response bodies, and one-click **cURL export**.
 - **Logs & Error Console** — captures `console.log/info/warn/error/debug`, unhandled JS errors, and promise rejections while preserving **all arguments** (no dropped `console.warn` args!) and stack traces.
 - **Performance Monitor** — live JS FPS / frame-drop chart, stall detection, custom marks/measures, screen transition timings, slow React render captures, and API latency distribution.
-- **Granite Inspector** — Intent Engine step traces (preserving shape-only safety for sensitive actions), live `ls` / `gs` / `ps` store state & diff viewer, and `DynamicScreen` config / mount timings.
+- **App Inspector** — Intent Engine step traces (preserving shape-only safety for sensitive actions), live `ls` / `gs` / `ps` store state & diff viewer, and `DynamicScreen` config / mount timings.
 - **Safety First** — disabled outside `__DEV__` unless explicitly opted in for QA/staging builds; automatic header redaction (`Authorization`, `Cookie`, tokens, passwords) and shape-only serialization helpers.
 
 ## Monorepo Layout
 
 ```text
-granite-devtools/
+devpulse/
 ├── packages/
 │   ├── protocol/   # Shared event types, redaction, shape descriptor, cURL builder
 │   ├── client/     # Generic React Native SDK (WS transport, ring buffer, interceptors)
-│   └── granite/    # Granite / gstack adapter (Intent, stores, networking, screens)
+│   └── adapter/    # App Adapter adapter (Intent, stores, networking, screens)
 └── apps/
     └── desktop/    # Electron + React + Vite + TypeScript viewer + WS collector
 ```
@@ -49,7 +49,7 @@ granite-devtools/
 ## Quick Start
 
 ```bash
-cd granite-devtools
+cd devpulse
 yarn install
 yarn build:packages
 yarn dev
@@ -78,22 +78,22 @@ export const devtools = createDevToolsClient({
 devtools.start()
 ```
 
-## Connecting gstack / Granite (Optional Adapter)
+## Connecting any React Native app (Optional Adapter)
 
 ```ts
 import {createDevToolsClient} from '@devpulse/client'
-import {createGraniteAdapter} from '@devpulse/granite'
+import {createAppAdapter} from '@devpulse/adapter'
 
 export const devtools = createDevToolsClient({
-  appName: 'gstack',
+  appName: 'host app',
   isEnabled: __DEV__, // or __DEV__ || Config.ENABLE_DEVTOOLS === 'true'
 })
 
-export const devPulse = createGraniteAdapter(devtools)
+export const devPulse = createAppAdapter(devtools)
 devtools.start()
 ```
 
-Hook points in `gstack`:
+Hook points in `host app`:
 1. **`packages/resolver/src/coreNetworkingResolver.ts`** — wrap `makeApiCall` with `devPulse.wrapMakeApiCall(Networking.makeApiCall)`.
 2. **`packages/core/src/intent/IntentLogger.ts`** — forward trace entries via `devPulse.recordIntentTrace(...)`.
 3. **`packages/core/src/store/createStore.ts`** — call `devPulse.recordStoreChange(...)` on `write`/`merge`.
@@ -118,4 +118,4 @@ yarn dist:linux  # Linux .AppImage (build on Linux/CI)
 
 - `Cmd/Ctrl + K` — focus search in active tab
 - `Cmd/Ctrl + L` — clear current tab entries
-- `1`–`4` — switch tabs (Network, Logs, Performance, Granite)
+- `1`–`4` — switch tabs (Network, Logs, Performance, Inspector)

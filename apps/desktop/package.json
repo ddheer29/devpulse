@@ -2,7 +2,7 @@
   "name": "@devpulse/desktop",
   "productName": "DevPulse",
   "version": "0.1.0",
-  "description": "Standalone React Native & Granite monitoring desktop app",
+  "description": "Standalone React Native monitoring desktop app",
   "author": "DevPulse",
   "private": true,
   "main": "./out/main/index.js",
