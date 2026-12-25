@@ -5,7 +5,7 @@ import {
   type EventChannel,
   type PerfMeasurePayload,
   type SessionInfo,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 import {installConsoleInterceptor} from './consoleInterceptor'
 import {
@@ -50,7 +50,7 @@ const createNoopClient = (options: DevToolsClientOptions): DevToolsClient => ({
   mark: () => undefined,
   measure: () => undefined,
   recordRender: () => undefined,
-  setGraniteFlag: () => undefined,
+  setAdapterFlag: () => undefined,
   use: () => () => undefined,
   isConnected: () => false,
 })
@@ -79,7 +79,7 @@ export const createDevToolsClient = (
   const port = options.port ?? resolveDefaultPort()
   const redaction = options.redaction ?? {isEnabled: true}
   const startedAt = Date.now()
-  let isGranite = Boolean(options.isGranite)
+  let hasAdapter = Boolean(options.hasAdapter)
   let seq = 0
   let isStarted = false
 
@@ -106,7 +106,7 @@ export const createDevToolsClient = (
       deviceName: options.deviceName,
       isEmulator: options.isEmulator,
       isDev: defaultIsEnabled(),
-      isGranite,
+      hasAdapter,
       startedAt,
     }),
     ignoreUrl: shouldIgnoreUrl,
@@ -235,8 +235,8 @@ export const createDevToolsClient = (
         detail: {phase, baseDuration},
       })
     },
-    setGraniteFlag: (next) => {
-      isGranite = next
+    setAdapterFlag: (next) => {
+      hasAdapter = next
     },
     use: (plugin: DevToolsPlugin) => {
       const cleanup = plugin.install(client)

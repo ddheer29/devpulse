@@ -5,10 +5,10 @@ import {defineConfig, externalizeDepsPlugin} from 'electron-vite'
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin({exclude: ['@devpulse/protocol']})],
+    plugins: [externalizeDepsPlugin({exclude: ['@devpulse-tools/protocol']})],
   },
   preload: {
-    plugins: [externalizeDepsPlugin({exclude: ['@devpulse/protocol']})],
+    plugins: [externalizeDepsPlugin({exclude: ['@devpulse-tools/protocol']})],
   },
   renderer: {
     resolve: {

@@ -3,7 +3,7 @@ import type {
   PerfMeasurePayload,
   RedactionOptions,
   SessionInfo,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 export interface DevToolsClientOptions {
   appName: string
@@ -17,7 +17,7 @@ export interface DevToolsClientOptions {
    * Set explicitly for QA/staging opt-in builds.
    */
   isEnabled?: boolean
-  isGranite?: boolean
+  hasAdapter?: boolean
   host?: string
   port?: number
   maxBufferSize?: number
@@ -62,7 +62,7 @@ export interface DevToolsClient {
     actualDuration: number,
     baseDuration?: number,
   ) => void
-  setGraniteFlag: (isGranite: boolean) => void
+  setAdapterFlag: (hasAdapter: boolean) => void
   use: (plugin: DevToolsPlugin) => () => void
   isConnected: () => boolean
 }

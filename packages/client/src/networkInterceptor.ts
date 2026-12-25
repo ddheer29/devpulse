@@ -7,7 +7,7 @@ import {
   type NetworkRequestErrorPayload,
   type NetworkRequestStartPayload,
   type RedactionOptions,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 export interface NetworkInterceptorOptions {
   emit: (type: string, payload: unknown) => void

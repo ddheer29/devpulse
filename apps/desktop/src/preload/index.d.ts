@@ -1,4 +1,4 @@
-import type {DevToolsEnvelope} from '@devpulse/protocol'
+import type {DevToolsEnvelope} from '@devpulse-tools/protocol'
 
 import type {AdbReverseResult} from '../main/adb'
 import type {ConnectedSession, ServerStatus} from '../main/collector'

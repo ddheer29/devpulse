@@ -1,0 +1,51 @@
+{
+  "name": "@devpulse-tools/adapter",
+  "version": "0.1.0",
+  "description": "Optional DevPulse adapter for tracing action flows, store diffs, screen configs, and API timings",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "react-native": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "react-native": "./dist/index.js",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "dependencies": {
+    "@devpulse-tools/client": "0.1.0",
+    "@devpulse-tools/protocol": "0.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ddheer29/devpulse.git",
+    "directory": "packages/adapter"
+  },
+  "homepage": "https://github.com/ddheer29/devpulse#readme",
+  "bugs": {
+    "url": "https://github.com/ddheer29/devpulse/issues"
+  },
+  "keywords": [
+    "react-native",
+    "devtools",
+    "devpulse",
+    "adapter",
+    "state-inspector"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node ../../scripts/build-cjs.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "yarn build"
+  }
+}

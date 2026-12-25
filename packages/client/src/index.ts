@@ -6,7 +6,7 @@ export type {
   DevToolsEnvelope,
   EventChannel,
   FpsSamplePayload,
-  GraniteEvent,
+  AppEvent,
   IntentTracePayload,
   LogEntryPayload,
   LogLevel,
@@ -19,4 +19,4 @@ export type {
   SessionInfo,
   StoreChangePayload,
   StorePrefix,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'

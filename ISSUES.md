@@ -1,6 +1,6 @@
 # DevPulse — Issues & Fixes Log
 
-A running log of bugs, integration issues, root causes, and fixes encountered while building and connecting **DevPulse** with React Native / `gstack.mobile.react-native.v2`.
+A running log of bugs, integration issues, root causes, and fixes encountered while building and connecting **DevPulse** with React Native / `host app.mobile.react-native.v2`.
 
 ---
 
@@ -10,7 +10,7 @@ A running log of bugs, integration issues, root causes, and fixes encountered wh
 | --- | --- | --- | --- |
 | [ISSUE-001](#issue-001) | Broken inline CJS build regex emitting `require('.cjs')` | Resolved | Build / Packages |
 | [ISSUE-002](#issue-002) | macOS menu bar displays `"Electron"` instead of `"DevPulse"` in dev mode | Resolved (packaged build) | Desktop / macOS |
-| [ISSUE-003](#issue-003) | Metro failed to resolve `@devpulse/client` & `sourceExts` missing `cjs` | Resolved | Metro / RN Integration |
+| [ISSUE-003](#issue-003) | Metro failed to resolve `@devpulse-tools/client` & `sourceExts` missing `cjs` | Resolved | Metro / RN Integration |
 | [ISSUE-004](#issue-004) | Client silently skipped its own WebSocket connection (`ignoreUrl` self-match) | Resolved | Client SDK / Transport |
 | [ISSUE-005](#issue-005) | Duplicate device entries created on every Metro reload | Resolved | Client SDK + Desktop |
 | [ISSUE-006](#issue-006) | `TypeError: Object has been destroyed` when quitting with `Cmd + Q` | Resolved | Desktop (Main Process) |
@@ -23,7 +23,7 @@ A running log of bugs, integration issues, root causes, and fixes encountered wh
 
 - **Status:** Resolved
 - **Date:** 2026-12-22
-- **Area:** `@devpulse/protocol`, `@devpulse/client`, `@devpulse/granite`
+- **Area:** `@devpulse-tools/protocol`, `@devpulse-tools/client`, `@devpulse-tools/adapter`
 
 **Symptom**
 Requiring any compiled CommonJS package failed at runtime with:
@@ -36,7 +36,7 @@ The inline `node -e` script inside `packages/*/package.json` had double-escaped 
 
 **Fix**
 - Created a shared cross-platform script [scripts/build-cjs.mjs](./scripts/build-cjs.mjs) that rewrites relative `require("./...")` calls to `require("./....cjs")` safely via a JS replacer function.
-- Updated `build` scripts in `packages/protocol/package.json`, `packages/client/package.json`, and `packages/granite/package.json` to call `node ../../scripts/build-cjs.mjs`.
+- Updated `build` scripts in `packages/protocol/package.json`, `packages/client/package.json`, and `packages/adapter/package.json` to call `node ../../scripts/build-cjs.mjs`.
 
 **Verification**
 - Rebuilt all three packages and verified CJS `require()` exports, header redaction, `describeShape()`, and no-op mode.
@@ -49,7 +49,7 @@ The inline `node -e` script inside `packages/*/package.json` had double-escaped 
 
 - **Status:** Resolved in packaged build (`yarn dist:mac` produces `DevPulse.app` with `CFBundleName = DevPulse`); dev mode still uses Electron's binary `Info.plist`.
 - **Date:** 2026-12-22
-- **Area:** `@devpulse/desktop` (Electron main process)
+- **Area:** `@devpulse-tools/desktop` (Electron main process)
 
 **Symptom**
 Window title and Dock icon showed **DevPulse**, while the bold top-left macOS application menu title still read `Electron`.
@@ -59,7 +59,7 @@ When launching via `electron-vite dev`, macOS reads the bold menu bar name from 
 
 **Fix**
 - Added `"productName": "DevPulse"` to `apps/desktop/package.json`.
-- Called `app.setName('DevPulse')`, set `app.setAboutPanelOptions(...)` with the Granite logo, and installed a custom macOS menu (`About DevPulse`, `Hide DevPulse`, `Quit DevPulse`) in `apps/desktop/src/main/index.ts`.
+- Called `app.setName('DevPulse')`, set `app.setAboutPanelOptions(...)` with the DevPulse logo, and installed a custom macOS menu (`About DevPulse`, `Hide DevPulse`, `Quit DevPulse`) in `apps/desktop/src/main/index.ts`.
 
 **Verification**
 - Packaged via `electron-builder --mac` (`apps/desktop/electron-builder.yml`) producing `DevPulse-0.1.0-arm64.dmg` and `DevPulse-0.1.0-arm64-mac.zip`.
@@ -69,31 +69,31 @@ When launching via `electron-vite dev`, macOS reads the bold menu bar name from 
 
 ## ISSUE-003
 
-### Metro failed to resolve `@devpulse/client` & `sourceExts` missing `cjs`
+### Metro failed to resolve `@devpulse-tools/client` & `sourceExts` missing `cjs`
 
 - **Status:** Resolved
 - **Date:** 2026-12-22
-- **Area:** `gstack.mobile.react-native.v2` Metro bundler + `@devpulse/*` exports
+- **Area:** `host app.mobile.react-native.v2` Metro bundler + `@devpulse-tools/*` exports
 
 **Symptom**
 Reloading the iOS app threw:
 ```text
-Error: Unable to resolve module @devpulse/client from .../packages/mobile/DevPulseConfig.js
+Error: Unable to resolve module @devpulse-tools/client from .../packages/mobile/DevPulseConfig.js
 ```
 
 **Root Cause**
-1. Metro was still running with the previous `metro.config.js` (reloading JS does not reload Metro's config), so `extraNodeModules` fell back to `node_modules/@devpulse/client`.
+1. Metro was still running with the previous `metro.config.js` (reloading JS does not reload Metro's config), so `extraNodeModules` fell back to `node_modules/@devpulse-tools/client`.
 2. While testing resolution with `metro-resolver`, `cfg.resolver.sourceExts` did not include `'cjs'`, causing default package resolution to pick `dist/index.cjs` instead of `dist/index.js`.
 
 **Fix**
 - Added `"react-native": "./dist/index.js"` (top-level and inside `exports["."]`) to:
   - `packages/protocol/package.json`
   - `packages/client/package.json`
-  - `packages/granite/package.json`
+  - `packages/adapter/package.json`
 - Restarted Metro with `yarn start --reset-cache`.
 
 **Verification**
-- Verified via `metro-resolver` that `@devpulse/client`, `@devpulse/granite`, and `@devpulse/protocol` all resolve directly to `dist/index.js`.
+- Verified via `metro-resolver` that `@devpulse-tools/client`, `@devpulse-tools/adapter`, and `@devpulse-tools/protocol` all resolve directly to `dist/index.js`.
 
 ---
 
@@ -103,7 +103,7 @@ Error: Unable to resolve module @devpulse/client from .../packages/mobile/DevPul
 
 - **Status:** Resolved
 - **Date:** 2026-12-22
-- **Area:** `@devpulse/client` (`WebSocketTransport`)
+- **Area:** `@devpulse-tools/client` (`WebSocketTransport`)
 
 **Symptom**
 App bundled cleanly and Electron was confirmed listening on `*:9091`, yet DevPulse remained stuck at `All devices (0)` with zero events.
@@ -117,7 +117,7 @@ App bundled cleanly and Electron was confirmed listening on `*:9091`, yet DevPul
 
 **Verification**
 - Confirmed `lsof -i :9091` showed Electron listening.
-- Rebuilt `@devpulse/client`, verified `ignoreUrl` no longer appears in `dist/transport.js`, and confirmed live connection on app reload.
+- Rebuilt `@devpulse-tools/client`, verified `ignoreUrl` no longer appears in `dist/transport.js`, and confirmed live connection on app reload.
 
 ---
 
@@ -127,7 +127,7 @@ App bundled cleanly and Electron was confirmed listening on `*:9091`, yet DevPul
 
 - **Status:** Resolved
 - **Date:** 2026-12-22
-- **Area:** `@devpulse/client`, `@devpulse/desktop`, `gstack` dev config
+- **Area:** `@devpulse-tools/client`, `@devpulse-tools/desktop`, `host app` dev config
 
 **Symptom**
 Reloading the iPhone app 3 times from Metro resulted in **4 entries** in the device dropdown (`All devices (4)`): 1 live (`●`) and 3 stale disconnected (`○`) entries with random IDs (`dev-mxyukpq5-eczwt5`, `dev-mxyuka74-2qny0n`, etc.).
@@ -140,7 +140,7 @@ Reloading the iPhone app 3 times from Metro resulted in **4 entries** in the dev
 **Fix**
 1. **Stable `deviceId` in client SDK** (`packages/client/src/createClient.ts`):
    - Falls back to `${appName}-${platform}-${osVersion}` (lowercased, hyphenated) instead of a random `dev-xxxxx` ID when `deviceName` isn't provided.
-2. **Readable device model name in `gstack`** (`gstack.mobile.react-native.v2/packages/mobile/DevPulseConfig.js`):
+2. **Readable device model name in `host app`** (`host app.mobile.react-native.v2/packages/mobile/DevPulseConfig.js`):
    - Passes `deviceName` from `react-native-device-info` (`getModel()`), safely falling back to `'iOS Device'` / `'Android Device'` if unavailable.
 3. **Deduplicate by `deviceId` on desktop** (`apps/desktop/src/main/collector.ts`, `apps/desktop/src/renderer/src/store/useDevToolsStore.ts`, `apps/desktop/src/renderer/src/components/TopBar.tsx`):
    - Reconnecting from the same `deviceId` replaces the stale session entry in place instead of creating a new row.
@@ -149,10 +149,10 @@ Reloading the iPhone app 3 times from Metro resulted in **4 entries** in the dev
    - Clicking **Clear** also prunes any disconnected (`○`) devices.
 
 **Verification**
-- Passed `@devpulse/client` build, `@devpulse/client` and `@devpulse/desktop` typechecks, and `yarn build:desktop`.
+- Passed `@devpulse-tools/client` build, `@devpulse-tools/client` and `@devpulse-tools/desktop` typechecks, and `yarn build:desktop`.
 
 **Follow-up Action**
-- Restart DevPulse (`yarn dev`) to pick up the main-process `collector.ts` update, then reload the iPhone app — it will remain a single device entry (e.g. `gstack · iPhone (ios)`) across reloads.
+- Restart DevPulse (`yarn dev`) to pick up the main-process `collector.ts` update, then reload the iPhone app — it will remain a single device entry (e.g. `host app · iPhone (ios)`) across reloads.
 
 ---
 
@@ -162,7 +162,7 @@ Reloading the iPhone app 3 times from Metro resulted in **4 entries** in the dev
 
 - **Status:** Resolved
 - **Date:** 2026-12-22
-- **Area:** `@devpulse/desktop` (`apps/desktop/src/main/index.ts`, `collector.ts`)
+- **Area:** `@devpulse-tools/desktop` (`apps/desktop/src/main/index.ts`, `collector.ts`)
 
 **Symptom**
 Closing the packaged macOS app with `Cmd + Q` while a device was connected threw an uncaught exception dialog:

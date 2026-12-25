@@ -1,4 +1,4 @@
-import type {DevToolsEnvelope} from '@devpulse/protocol'
+import type {DevToolsEnvelope} from '@devpulse-tools/protocol'
 import {contextBridge, ipcRenderer} from 'electron'
 
 import type {AdbReverseResult} from '../main/adb'

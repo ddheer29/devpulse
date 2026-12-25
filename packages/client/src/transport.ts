@@ -6,7 +6,7 @@ import {
   type DevToolsEnvelope,
   type ServerCommandMessage,
   type SessionInfo,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 import {RingBuffer} from './ringBuffer'
 

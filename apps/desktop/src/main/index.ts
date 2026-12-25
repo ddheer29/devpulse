@@ -2,7 +2,7 @@ import {existsSync} from 'node:fs'
 import {readFile, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 
-import {DEFAULT_PORT} from '@devpulse/protocol'
+import {DEFAULT_PORT} from '@devpulse-tools/protocol'
 import {
   app,
   BrowserWindow,

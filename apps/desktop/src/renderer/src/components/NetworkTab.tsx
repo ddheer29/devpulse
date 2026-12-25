@@ -3,7 +3,7 @@ import React, {useMemo, useState} from 'react'
 import {
   buildCurlCommand,
   type NetworkEntry,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 import devPulseLogo from '../assets/devpulse-icon.svg'
 import {

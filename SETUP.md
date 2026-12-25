@@ -1,6 +1,6 @@
 # DevPulse — Team Setup Guide
 
-Follow this guide to install **DevPulse** on your machine and connect any React Native app (or `gstack` / Granite app) to monitor **API calls**, **logs/errors**, **JS performance**, and **Granite internals** (`Intent` traces, `ls`/`gs`/`ps` stores, `DynamicScreen`).
+Follow this guide to install **DevPulse** on your machine and connect any React Native app (or `host app` / Inspector app) to monitor **API calls**, **logs/errors**, **JS performance**, and **app internals** (`Intent` traces, `ls`/`gs`/`ps` stores, `DynamicScreen`).
 
 ---
 
@@ -22,10 +22,10 @@ Follow this guide to install **DevPulse** on your machine and connect any React 
    ```
 
 > **Using an Intel Mac, Windows, or Linux?**  
-> Build from source in the `granite-devtools` repo:
+> Build from source in the `devpulse` repo:
 > ```bash
 > yarn install && yarn build:packages
-> yarn workspace @devpulse/desktop electron-builder --mac --x64   # Intel Mac
+> yarn workspace @devpulse-tools/desktop electron-builder --mac --x64   # Intel Mac
 > yarn dist:win                                                           # Windows (.exe)
 > yarn dist:linux                                                         # Linux (.AppImage)
 > ```
@@ -34,40 +34,40 @@ Follow this guide to install **DevPulse** on your machine and connect any React 
 
 ## 2. Connect Your React Native App
 
-### Option A — Published package (recommended once published to npm / CodeArtifact)
+### Option A — Published package (recommended once published to npm / GitHub Packages)
 
 ```bash
-yarn add -D @devpulse/client
-# Optional, only if the app uses Granite / gstack:
-yarn add -D @devpulse/granite
+yarn add -D @devpulse-tools/client
+# Optional, only if the app uses App Adapter:
+yarn add -D @devpulse-tools/adapter
 ```
 
 ### Option B — Local sibling repo (no publishing required)
 
-1. Clone `granite-devtools` next to your mobile repo:
+1. Clone `devpulse` next to your mobile repo:
    ```text
    Developer/
-   ├── granite-devtools/
+   ├── devpulse/
    └── your-rn-app/
    ```
 2. Build the packages once:
    ```bash
-   cd granite-devtools && yarn install && yarn build:packages
+   cd devpulse && yarn install && yarn build:packages
    ```
-3. Map `@devpulse/{protocol,client,granite}` in your app's `metro.config.js` (inside `extraNodeModules` and `watchFolders`):
+3. Map `@devpulse-tools/{protocol,client,adapter}` in your app's `metro.config.js` (inside `extraNodeModules` and `watchFolders`):
    ```js
    const fs = require('fs')
    const path = require('path')
 
-   const devtoolsRoot = path.resolve(__dirname, '../granite-devtools/packages')
+   const devtoolsRoot = path.resolve(__dirname, '../devpulse/packages')
    const devtoolsModules = {}
    const devtoolsWatchFolders = []
 
    if (fs.existsSync(devtoolsRoot)) {
-     for (const pkg of ['protocol', 'client', 'granite']) {
+     for (const pkg of ['protocol', 'client', 'app']) {
        const pkgPath = path.join(devtoolsRoot, pkg)
        if (fs.existsSync(pkgPath)) {
-         devtoolsModules[`@devpulse/${pkg}`] = pkgPath
+         devtoolsModules[`@devpulse-tools/${pkg}`] = pkgPath
          devtoolsWatchFolders.push(pkgPath)
        }
      }
@@ -86,7 +86,7 @@ Create `DevPulseConfig.js` at your app root (next to `index.js`):
 
 ```js
 import {NativeModules, Platform} from 'react-native'
-import {createDevToolsClient} from '@devpulse/client'
+import {createDevToolsClient} from '@devpulse-tools/client'
 
 // Auto-detects Metro host so Simulator uses `localhost` and physical phones use your LAN IP.
 const resolvePackagerHost = () => {
@@ -121,17 +121,17 @@ const devtools = createDevToolsClient({
 devtools.start()
 ```
 
-### Granite / `gstack` app (adds Intent Engine, `ls`/`gs`/`ps` stores & screens)
+### Optional App Adapter app (adds Intent Engine, `ls`/`gs`/`ps` stores & screens)
 
 ```js
-import {createGraniteAdapter} from '@devpulse/granite'
+import {createAppAdapter} from '@devpulse-tools/adapter'
 
 // ...after creating `devtools` above:
-const devPulse = createGraniteAdapter(devtools, {
+const devPulse = createAppAdapter(devtools, {
   sensitiveStorePaths: [/cardData/i, /wrappedKey/i, /keyRef/i, /decrypted/i],
 })
 
-globalThis.__DEVPULSE_GRANITE_ADAPTER__ = devPulse
+globalThis.__DEVPULSE_ADAPTER__ = devPulse
 devtools.start()
 ```
 
@@ -171,7 +171,7 @@ if (__DEV__) {
    - **Network** — API calls, headers, bodies, timing bar, **Copy as cURL**
    - **Logs** — `console.*` (all args preserved), warnings, crashes & stack traces
    - **Performance** — live JS FPS chart, dropped frames, API P95 & waterfall
-   - **Granite** — Intent Engine traces, `ls`/`gs`/`ps` live store trees + diffs, `DynamicScreen` configs
+   - **Inspector** — Intent Engine traces, `ls`/`gs`/`ps` live store trees + diffs, `DynamicScreen` configs
 
 ---
 
@@ -179,7 +179,7 @@ if (__DEV__) {
 
 - `Cmd/Ctrl + K` — focus search in the current tab
 - `Cmd/Ctrl + L` — clear events (and prune disconnected devices)
-- `1` / `2` / `3` / `4` — switch tabs (Network / Logs / Performance / Granite)
+- `1` / `2` / `3` / `4` — switch tabs (Network / Logs / Performance / Inspector)
 - **Pause / Resume** — freeze the stream while inspecting a specific request
 - **Export / Import** — save and share a captured `.json` session with teammates
 
@@ -189,7 +189,7 @@ if (__DEV__) {
 
 | Problem | Fix |
 | --- | --- |
-| `Unable to resolve module @devpulse/client` | Restart Metro with `yarn start --reset-cache` (Metro only reads `metro.config.js` at startup). Confirm `granite-devtools/packages/*/dist` exists (`yarn build:packages`). |
+| `Unable to resolve module @devpulse-tools/client` | Restart Metro with `yarn start --reset-cache` (Metro only reads `metro.config.js` at startup). Confirm `devpulse/packages/*/dist` exists (`yarn build:packages`). |
 | Device stays at `All devices (0)` | Ensure **DevPulse** is open and showing green `ws://...:9091`. On Android, click **`adb reverse`**. On physical devices, verify same Wi-Fi and firewall allows port `9091`. |
 | Physical iPhone can't connect | Check `Info.plist` has `NSAllowsLocalNetworking = true` and `NSLocalNetworkUsageDescription` set, and confirm macOS Firewall allows **DevPulse**. |
 | `DevPulse can't be opened` (macOS) | Run `xattr -cr "/Applications/DevPulse.app"` or Right-click → Open. |

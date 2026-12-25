@@ -5,7 +5,7 @@ import {
   type DevToolsEnvelope,
   type SessionInfo,
   type WireMessage,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 import {WebSocketServer, type WebSocket} from 'ws'
 
 export interface ConnectedSession {

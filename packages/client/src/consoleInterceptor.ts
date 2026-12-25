@@ -3,7 +3,7 @@ import {
   type LogEntryPayload,
   type LogLevel,
   type RedactionOptions,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 export interface ConsoleInterceptorOptions {
   emit: (payload: LogEntryPayload) => void

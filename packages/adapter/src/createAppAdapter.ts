@@ -1,4 +1,4 @@
-import type {DevToolsClient} from '@devpulse/client'
+import type {DevToolsClient} from '@devpulse-tools/client'
 import {
   describeError,
   describeShape,
@@ -9,9 +9,9 @@ import {
   type ScreenConfigPayload,
   type StoreChangePayload,
   type StorePrefix,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
-export interface GraniteAdapterOptions {
+export interface AppAdapterOptions {
   /**
    * Extra dotted store path patterns whose values should only be reported by shape.
    */
@@ -23,7 +23,7 @@ export interface GraniteAdapterOptions {
   includeScreenConfig?: boolean
   /**
    * When true, emit `network` events from `wrapMakeApiCall`. Defaults to false
-   * so XHR interception in `@devpulse/client` does not double-report.
+   * so XHR interception in `@devpulse-tools/client` does not double-report.
    */
   emitNetworkFromWrapper?: boolean
 }
@@ -55,7 +55,7 @@ export interface ScreenConfigInput {
   rawConfig?: unknown
 }
 
-export interface GraniteAdapter {
+export interface AppAdapter {
   readonly isEnabled: boolean
   recordIntentTrace: (payload: IntentTracePayload) => void
   recordIntentActionResult: (params: {
@@ -82,14 +82,14 @@ export interface GraniteAdapter {
 let reqSeq = 0
 
 /**
- * Creates a Granite / gstack adapter attached to a generic DevToolsClient.
- * Preserves IntentLogger's shape-only safety invariant for sensitive values.
+ * Creates an optional app adapter attached to a generic DevToolsClient for
+ * tracing action flows, store diffs, screen configs, and API timings.
  */
-export const createGraniteAdapter = (
+export const createAppAdapter = (
   client: DevToolsClient,
-  options: GraniteAdapterOptions = {},
-): GraniteAdapter => {
-  client.setGraniteFlag(true)
+  options: AppAdapterOptions = {},
+): AppAdapter => {
+  client.setAdapterFlag(true)
   const includeScreenConfig = options.includeScreenConfig ?? true
   const redaction = {
     ...client.redaction,
@@ -101,7 +101,7 @@ export const createGraniteAdapter = (
 
   const recordIntentTrace = (payload: IntentTracePayload): void => {
     if (!client.isEnabled) return
-    client.emit('granite', 'intent.trace', payload)
+    client.emit('app', 'intent.trace', payload)
     if (payload.durationMs !== undefined && payload.actionType) {
       const now = Date.now()
       client.emit('perf', 'measure', {
@@ -119,7 +119,7 @@ export const createGraniteAdapter = (
     }
   }
 
-  const recordIntentActionResult: GraniteAdapter['recordIntentActionResult'] = ({
+  const recordIntentActionResult: AppAdapter['recordIntentActionResult'] = ({
     traceId,
     intentId,
     actionType,
@@ -177,7 +177,7 @@ export const createGraniteAdapter = (
         ? undefined
         : safeSerialize(input.nextValue, {maxDepth: 5, redaction}),
     }
-    client.emit('granite', 'store.change', payload)
+    client.emit('app', 'store.change', payload)
   }
 
   const recordStoreSnapshot = (
@@ -212,7 +212,7 @@ export const createGraniteAdapter = (
         ? safeSerialize(input.rawConfig ?? input, {maxDepth: 6, redaction})
         : undefined,
     }
-    client.emit('granite', 'screen.config', payload)
+    client.emit('app', 'screen.config', payload)
 
     if (input.mountDurationMs !== undefined) {
       const now = Date.now()
@@ -226,7 +226,7 @@ export const createGraniteAdapter = (
     }
   }
 
-  const wrapMakeApiCall: GraniteAdapter['wrapMakeApiCall'] = (makeApiCall) => {
+  const wrapMakeApiCall: AppAdapter['wrapMakeApiCall'] = (makeApiCall) => {
     if (!client.isEnabled) return makeApiCall
     return async (...args) => {
       const req = (args[0] ?? {}) as {
@@ -245,7 +245,7 @@ export const createGraniteAdapter = (
       if (options.emitNetworkFromWrapper) {
         client.emit('network', 'request.start', {
           requestId,
-          source: 'granite',
+          source: 'adapter',
           method,
           url,
           headers: redactHeaders(req.headers ?? {}, redaction),

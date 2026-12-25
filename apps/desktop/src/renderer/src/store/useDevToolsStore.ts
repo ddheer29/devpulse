@@ -14,7 +14,7 @@ import type {
   ScreenConfigPayload,
   StoreChangePayload,
   StorePrefix,
-} from '@devpulse/protocol'
+} from '@devpulse-tools/protocol'
 
 import type {ConnectedSession, ServerStatus} from '../../../main/collector'
 
@@ -189,7 +189,7 @@ export const useDevToolsStore = () => {
             ...(ev.payload as PerfMarkPayload),
           })
         }
-      } else if (ev.channel === 'granite') {
+      } else if (ev.channel === 'app') {
         if (ev.type === 'intent.trace') {
           nextIntents.push({
             id: uid,

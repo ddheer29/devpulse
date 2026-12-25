@@ -1,6 +1,6 @@
 import React, {useMemo, useState} from 'react'
 
-import type {StorePrefix} from '@devpulse/protocol'
+import type {StorePrefix} from '@devpulse-tools/protocol'
 
 import type {
   IntentTraceRecord,
@@ -10,22 +10,22 @@ import type {
 import {formatDuration, formatTime} from '../utils/format'
 import {JsonViewer} from './JsonViewer'
 
-export interface GraniteTabProps {
+export interface InspectorTabProps {
   intentTraces: IntentTraceRecord[]
   storeChanges: StoreChangeRecord[]
   storeSnapshots: Record<StorePrefix, Record<string, unknown>>
   screenConfigs: ScreenConfigRecord[]
 }
 
-type GraniteSubTab = 'intents' | 'stores' | 'screens'
+type InspectorSubTab = 'intents' | 'stores' | 'screens'
 
-export const GraniteTab = ({
+export const InspectorTab = ({
   intentTraces,
   storeChanges,
   storeSnapshots,
   screenConfigs,
-}: GraniteTabProps) => {
-  const [subTab, setSubTab] = useState<GraniteSubTab>('intents')
+}: InspectorTabProps) => {
+  const [subTab, setSubTab] = useState<InspectorSubTab>('intents')
   const [activeStore, setActiveStore] = useState<StorePrefix>('ls')
   const [selectedScreenRoute, setSelectedScreenRoute] = useState<string | null>(null)
 
@@ -86,7 +86,7 @@ export const GraniteTab = ({
             <div className="empty-state">
               <div className="empty-title">No Intent traces yet</div>
               <div className="empty-sub">
-                Wire <code>@devpulse/granite</code> into{' '}
+                Wire <code>@devpulse-tools/adapter</code> into{' '}
                 <code>IntentLogger.ts</code> to stream step-by-step execution traces.
               </div>
             </div>
@@ -226,7 +226,7 @@ export const GraniteTab = ({
               <div className="empty-state">
                 <div className="empty-title">No DynamicScreen configs yet</div>
                 <div className="empty-sub">
-                  Call <code>devPulseGranite.recordScreenConfig(...)</code> when a screen
+                  Call <code>adapter.recordScreenConfig(...)</code> when a screen
                   mounts to inspect its JSON tree and mount timing.
                 </div>
               </div>

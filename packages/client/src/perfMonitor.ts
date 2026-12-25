@@ -1,4 +1,4 @@
-import type {FpsSamplePayload} from '@devpulse/protocol'
+import type {FpsSamplePayload} from '@devpulse-tools/protocol'
 
 export interface PerfMonitorOptions {
   emitFps: (sample: FpsSamplePayload) => void
