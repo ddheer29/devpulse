@@ -37,6 +37,7 @@ win:
     - nsis
 
 linux:
+  executableName: devpulse
   icon: resources/icon.png
   category: Development
   artifactName: DevPulse-${version}-${arch}.AppImage
