@@ -1,6 +1,6 @@
 {
   "name": "@devpulse-tools/adapter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Optional DevPulse adapter for tracing action flows, store diffs, screen configs, and API timings",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@devpulse-tools/client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lightweight React Native client SDK for DevPulse (network, logs, errors, and JS FPS monitoring)",
   "license": "MIT",
   "type": "module",

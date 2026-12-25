@@ -1,7 +1,7 @@
 {
   "name": "@devpulse-tools/desktop",
   "productName": "DevPulse",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Standalone React Native monitoring desktop app",
   "author": "DevPulse",
   "private": true,
