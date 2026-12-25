@@ -4,12 +4,14 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   publish-npm:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,24 +35,57 @@ jobs:
           (cd packages/client && npm publish --access public)
           (cd packages/adapter && npm publish --access public)
 
-  build-mac:
-    runs-on: macos-latest
+  build-desktop:
+    name: Build Desktop (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS ARM64
+            os: macos-latest
+            cmd: yarn build:packages && yarn workspace @devpulse-tools/desktop build && yarn workspace @devpulse-tools/desktop electron-builder --mac --arm64 --publish never
+            artifacts: |
+              apps/desktop/release/*.dmg
+              apps/desktop/release/*.zip
+          - label: macOS Intel (x64)
+            os: macos-latest
+            cmd: yarn build:packages && yarn workspace @devpulse-tools/desktop build && yarn workspace @devpulse-tools/desktop electron-builder --mac --x64 --publish never
+            artifacts: |
+              apps/desktop/release/*.dmg
+              apps/desktop/release/*.zip
+          - label: Windows (x64)
+            os: windows-latest
+            cmd: yarn build:packages && yarn workspace @devpulse-tools/desktop build && yarn workspace @devpulse-tools/desktop electron-builder --win --x64 --publish never
+            artifacts: |
+              apps/desktop/release/*.exe
+          - label: Linux (x86_64)
+            os: ubuntu-latest
+            cmd: yarn build:packages && yarn workspace @devpulse-tools/desktop build && yarn workspace @devpulse-tools/desktop electron-builder --linux --x64 --publish never
+            artifacts: |
+              apps/desktop/release/*.AppImage
+
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: yarn
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Build macOS DMG & ZIP
-        run: yarn dist:mac
+      - name: Build & package desktop app
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: ${{ matrix.cmd }}
 
       - name: Upload release assets
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            apps/desktop/release/*.dmg
-            apps/desktop/release/*.zip
+          files: ${{ matrix.artifacts }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
