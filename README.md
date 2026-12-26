@@ -11,7 +11,7 @@ Monitor **API calls**, **logs & errors**, **live JS performance**, **state chang
 [![@devpulse-tools/client](https://img.shields.io/npm/v/@devpulse-tools/client.svg?style=flat-square&label=client)](https://www.npmjs.com/package/@devpulse-tools/client)
 [![@devpulse-tools/adapter](https://img.shields.io/npm/v/@devpulse-tools/adapter.svg?style=flat-square&label=adapter)](https://www.npmjs.com/package/@devpulse-tools/adapter)
 [![GitHub Release](https://img.shields.io/github/v/release/ddheer29/devpulse?style=flat-square&label=download)](https://github.com/ddheer29/devpulse/releases/latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](./LICENSE)
 
 [Features](#what-you-can-do-with-devpulse) • [Download](#download) • [Setup](#setup-with-your-react-native-project) • [Usage](#usage) • [Options](#options-reference) • [Troubleshooting](#troubleshooting)
 
@@ -329,4 +329,4 @@ adapter?.recordScreenConfig?.({
 
 ## License
 
-MIT © 2026 [Divyang Dheer](./LICENSE)
+Licensed under the [Apache License, Version 2.0](./LICENSE) © 2026 Divyang Dheer.

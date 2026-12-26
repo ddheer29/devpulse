@@ -2,6 +2,7 @@
   "name": "devpulse",
   "private": true,
   "version": "0.1.1",
+  "license": "Apache-2.0",
   "description": "Standalone React Native monitoring desktop app (API calls, logs, performance, flows & state)",
   "workspaces": [
     "packages/*",
