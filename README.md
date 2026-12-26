@@ -35,14 +35,14 @@ DevPulse runs as a standalone desktop app on macOS, Windows, and Linux and conne
 
 ## Download
 
-Click your platform below for a direct download (**v0.1.1**), or browse all versions on **[GitHub Releases](https://github.com/ddheer29/devpulse/releases/latest)**:
+Click your platform below for a direct download (**v0.1.2**), or browse all versions on **[GitHub Releases](https://github.com/ddheer29/devpulse/releases/latest)**:
 
 | Platform | Download |
 | --- | --- |
-| **macOS** (Apple Silicon — M1/M2/M3/M4) | [DevPulse-0.1.1-arm64.dmg](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.1-arm64.dmg) · [`.zip`](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.1-arm64-mac.zip) |
-| **macOS** (Intel) | [DevPulse-0.1.1-x64.dmg](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.1-x64.dmg) · [`.zip`](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.1-mac.zip) |
-| **Windows** (x64) | [DevPulse-Setup-0.1.1-x64.exe](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-Setup-0.1.1-x64.exe) |
-| **Linux** (x86_64) | [DevPulse-0.1.1-x86_64.AppImage](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.1-x86_64.AppImage) |
+| **macOS** (Apple Silicon — M1/M2/M3/M4) | [DevPulse-0.1.2-arm64.dmg](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-arm64.dmg) · [`.zip`](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-arm64-mac.zip) |
+| **macOS** (Intel) | [DevPulse-0.1.2-x64.dmg](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-x64.dmg) · [`.zip`](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-mac.zip) |
+| **Windows** (x64) | [DevPulse-Setup-0.1.2-x64.exe](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-Setup-0.1.2-x64.exe) |
+| **Linux** (x86_64) | [DevPulse-0.1.2-x86_64.AppImage](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-x86_64.AppImage) |
 
 ### macOS First Launch (Unsigned Build)
 

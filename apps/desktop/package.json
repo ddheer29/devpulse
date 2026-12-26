@@ -1,7 +1,7 @@
 {
   "name": "@devpulse-tools/desktop",
   "productName": "DevPulse",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Standalone React Native monitoring desktop app",
   "author": "Divyang Dheer",
   "license": "Apache-2.0",
@@ -18,7 +18,7 @@
     "dist:dir": "electron-vite build && electron-builder --dir"
   },
   "dependencies": {
-    "@devpulse-tools/protocol": "0.1.0",
+    "@devpulse-tools/protocol": "0.1.2",
     "ws": "^8.18.1"
   },
   "devDependencies": {
