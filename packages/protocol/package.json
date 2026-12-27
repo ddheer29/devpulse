@@ -1,6 +1,6 @@
 {
   "name": "@devpulse-tools/protocol",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Shared WebSocket wire protocol, redaction, safe serialization, and cURL utilities for DevPulse",
   "license": "Apache-2.0",
   "type": "module",

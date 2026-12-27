@@ -21,6 +21,16 @@ Monitor **API calls**, **logs & errors**, **live JS performance**, **state chang
 
 ## What You Can Do With DevPulse
 
+<p align="center">
+  <img src="./assets/network-response.jpg" alt="DevPulse Network Inspector — Response JSON and cURL export" width="48%" />
+  <img src="./assets/performance.jpg" alt="DevPulse Performance Monitor — Live JS FPS chart" width="48%" />
+</p>
+
+<p align="center">
+  <img src="./assets/network-request.jpg" alt="DevPulse Network Inspector — Request payload" width="48%" />
+  <img src="./assets/logs.jpg" alt="DevPulse Logs and Error Console" width="48%" />
+</p>
+
 DevPulse runs as a standalone desktop app on macOS, Windows, and Linux and connects to your React Native app over a local WebSocket (`ws://localhost:9091`).
 
 - **Inspect API & Network Calls** — Automatically captures `fetch`, `axios`, and `XMLHttpRequest` requests once (no duplicate entries) with method/status/search filters, TTFB & download timing breakdown, headers, request/response JSON bodies, and **one-click cURL export**.
@@ -35,14 +45,14 @@ DevPulse runs as a standalone desktop app on macOS, Windows, and Linux and conne
 
 ## Download
 
-Click your platform below for a direct download (**v0.1.2**), or browse all versions on **[GitHub Releases](https://github.com/ddheer29/devpulse/releases/latest)**:
+Click your platform below for a direct download (**v0.1.3**), or browse all versions on **[GitHub Releases](https://github.com/ddheer29/devpulse/releases/latest)**:
 
 | Platform | Download |
 | --- | --- |
-| **macOS** (Apple Silicon — M1/M2/M3/M4) | [DevPulse-0.1.2-arm64.dmg](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-arm64.dmg) · [`.zip`](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-arm64-mac.zip) |
-| **macOS** (Intel) | [DevPulse-0.1.2-x64.dmg](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-x64.dmg) · [`.zip`](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-mac.zip) |
-| **Windows** (x64) | [DevPulse-Setup-0.1.2-x64.exe](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-Setup-0.1.2-x64.exe) |
-| **Linux** (x86_64) | [DevPulse-0.1.2-x86_64.AppImage](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.2-x86_64.AppImage) |
+| **macOS** (Apple Silicon — M1/M2/M3/M4) | [DevPulse-0.1.3-arm64.dmg](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.3-arm64.dmg) · [`.zip`](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.3-arm64-mac.zip) |
+| **macOS** (Intel) | [DevPulse-0.1.3-x64.dmg](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.3-x64.dmg) · [`.zip`](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.3-mac.zip) |
+| **Windows** (x64) | [DevPulse-Setup-0.1.3-x64.exe](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-Setup-0.1.3-x64.exe) |
+| **Linux** (x86_64) | [DevPulse-0.1.3-x86_64.AppImage](https://github.com/ddheer29/devpulse/releases/latest/download/DevPulse-0.1.3-x86_64.AppImage) |
 
 ### macOS First Launch (Unsigned Build)
 

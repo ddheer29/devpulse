@@ -1,6 +1,6 @@
 {
   "name": "@devpulse-tools/client",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Lightweight React Native client SDK for DevPulse (network, logs, errors, and JS FPS monitoring)",
   "license": "Apache-2.0",
   "type": "module",
@@ -20,7 +20,7 @@
     }
   },
   "dependencies": {
-    "@devpulse-tools/protocol": "0.1.2"
+    "@devpulse-tools/protocol": "0.1.3"
   },
   "repository": {
     "type": "git",
